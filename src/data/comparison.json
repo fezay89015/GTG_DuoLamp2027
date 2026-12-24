@@ -73,5 +73,20 @@
     "suitableNeeds": "適合擔心流年沖犯、近期生活或工作不順，希望新的一年平安順利的人",
     "targetAudience": "當年度值太歲、正沖、偏沖生肖者",
     "ritualFormat": "太歲殿安奉疏文 · 合併平安財利斗再贈「財源管進」"
+  },
+  {
+    "id": "wealth-lamp",
+    "name": "財神燈",
+    "tierLabel": "經典單燈 · 財源廣進",
+    "isDuoFlagship": false,
+    "accentColor": "#f59b4c",
+    "glowColor": "rgba(245, 130, 41, 0.3)",
+    "tagline": "五路招財，正財常旺。",
+    "shortDesc": "恭請五路財神爺趙公明庇祐財源活絡、業績長紅與投資穩健，點亮整年豐盛富足的財氣之路。",
+    "corePrayers": ["五路進財", "事業旺發", "守財聚庫"],
+    "guardianDirection": "以金龍赤燈匯聚五路財氣，祈求財源滾滾、事業順遂",
+    "suitableNeeds": "適合上班族、業務、創業者及希望拓展收入與穩定財庫的人",
+    "targetAudience": "追求財運提升、生意興隆與正偏財兼顧的信眾",
+    "ritualFormat": "財神殿專屬長明財神燈位 · 每日晨昏祝禱"
   }
 ]

@@ -11,6 +11,11 @@ import {
   buildHollowOutline,
   LOVE_OUTLINE_SPECS,
 } from '../utils/contourOutline';
+import {
+  getCachedImage,
+  loadSingleImage,
+  subscribeImageReady,
+} from '../utils/stagedPreloader';
 
 function clamp01(v: number) {
   return Math.max(0, Math.min(1, v));
@@ -20,14 +25,24 @@ function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3);
 }
 
-function drawMainDou(canvas: HTMLCanvasElement | null, img: HTMLImageElement) {
+const LOVE_GHOST_SPECS = [
+  { delay: 0.055, baseOpacity: 0.32, blurPx: 1.5, glow: 'rgba(255, 168, 194, 0.5)', z: 39 },
+  { delay: 0.11, baseOpacity: 0.2, blurPx: 3, glow: 'rgba(235, 122, 136, 0.38)', z: 38 },
+  { delay: 0.165, baseOpacity: 0.11, blurPx: 5, glow: 'rgba(212, 77, 99, 0.26)', z: 37 },
+];
+
+function drawMainDou(
+  canvas: HTMLCanvasElement | null,
+  img: HTMLImageElement,
+  blendImg?: HTMLImageElement | null,
+  blendAlpha = 0
+) {
   if (!canvas || !img.complete || img.naturalWidth === 0) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
   const cw = canvas.width;
   const ch = canvas.height;
-  ctx.save();
   ctx.clearRect(0, 0, cw, ch);
 
   const scale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
@@ -36,10 +51,19 @@ function drawMainDou(canvas: HTMLCanvasElement | null, img: HTMLImageElement) {
   const dx = (cw - dw) * 0.5;
   const dy = (ch - dh) * 0.5;
 
-  ctx.filter = LOVE_DOU_FILTER;
+  // Color enhancement filter is applied via GPU-accelerated CSS on <canvas>
+  ctx.globalAlpha = 1;
   ctx.drawImage(img, dx, dy, dw, dh);
-  ctx.filter = 'none';
-  ctx.restore();
+
+  // Smooth sub-frame optical crossfade for silky 60fps turntable motion
+  if (blendImg && blendImg.complete && blendImg.naturalWidth > 0 && blendAlpha > 0.04 && blendAlpha < 0.96) {
+    const bScale = Math.min(cw / blendImg.naturalWidth, ch / blendImg.naturalHeight);
+    const bdw = blendImg.naturalWidth * bScale;
+    const bdh = blendImg.naturalHeight * bScale;
+    ctx.globalAlpha = blendAlpha * 0.82;
+    ctx.drawImage(blendImg, (cw - bdw) * 0.5, (ch - bdh) * 0.5, bdw, bdh);
+    ctx.globalAlpha = 1;
+  }
 }
 
 /**
@@ -52,6 +76,9 @@ export function LoveDouStage() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const textRef = useRef<HTMLDivElement | null>(null);
   const douRef = useRef<HTMLDivElement | null>(null);
+  const bulbGlowRef = useRef<HTMLDivElement | null>(null);
+  const ghostWrapRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const ghostCanvasRefs = useRef<(HTMLCanvasElement | null)[]>([]);
   const outlineWrapRefs = useRef<(HTMLDivElement | null)[]>([]);
   const outlineCanvasRefs = useRef<(HTMLCanvasElement | null)[]>([]);
   const mainCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -69,15 +96,51 @@ export function LoveDouStage() {
 
   const loveDou = BLESSING_PRODUCTS.find((item) => item.id === 'love-dou')!;
 
-  const renderFrame = (frameIndex: number) => {
+  const renderFrame = (
+    frameIndex: number,
+    skipOutlines = false,
+    blendIdx?: number,
+    blendAlpha = 0
+  ) => {
     const safeIdx =
       ((frameIndex % LOVE_DOU_FRAMES.length) + LOVE_DOU_FRAMES.length) %
       LOVE_DOU_FRAMES.length;
-    const img = imagesRef.current[safeIdx] ?? imagesRef.current[0];
-    if (!img || !img.complete || img.naturalWidth === 0) return;
+    let img = imagesRef.current[safeIdx];
+    let usedIdx = safeIdx;
+    // Never snap back to frame 0 mid-spin when an intermediate frame is still decoding
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      if (lastFrameRef.current !== -1) return;
+      const firstReady = imagesRef.current.findIndex(
+        (i) => i && i.complete && i.naturalWidth > 0
+      );
+      if (firstReady === -1) return;
+      img = imagesRef.current[firstReady]!;
+      usedIdx = firstReady;
+    }
 
-    lastFrameRef.current = safeIdx;
-    drawMainDou(mainCanvasRef.current, img);
+    const blendImg =
+      blendIdx !== undefined ? imagesRef.current[blendIdx] : null;
+    lastFrameRef.current = usedIdx;
+    const mainCanvas = mainCanvasRef.current;
+    drawMainDou(mainCanvas, img, blendImg, blendAlpha);
+
+    // Update lit red bulb glow based on how close 姻緣斗 is facing front (idx 0 or idx 23)
+    if (bulbGlowRef.current) {
+      const distFromFront = Math.min(usedIdx, LOVE_DOU_FRAMES.length - 1 - usedIdx);
+      bulbGlowRef.current.style.opacity = `${clamp01(1 - distFromFront / 4.5) * 0.94}`;
+    }
+
+    if (mainCanvas) {
+      ghostCanvasRefs.current.forEach((gc) => {
+        if (!gc) return;
+        const gctx = gc.getContext('2d');
+        if (!gctx) return;
+        gctx.clearRect(0, 0, gc.width, gc.height);
+        gctx.drawImage(mainCanvas, 0, 0, gc.width, gc.height);
+      });
+    }
+
+    if (skipOutlines) return;
 
     if (!scratchRef.current) {
       scratchRef.current = document.createElement('canvas');
@@ -101,8 +164,12 @@ export function LoveDouStage() {
 
     if (douRef.current) {
       douRef.current.style.transform = 'translate3d(0px, 0px, 0) scale(1)';
+      douRef.current.style.zIndex = '20';
       douRef.current.style.opacity = '1';
     }
+    ghostWrapRefs.current.forEach((el) => {
+      if (el) el.style.opacity = '0';
+    });
     if (textRef.current) {
       textRef.current.style.transform = 'translate3d(0px, 0px, 0)';
       textRef.current.style.opacity = '1';
@@ -120,79 +187,135 @@ export function LoveDouStage() {
     cancelAnimationFrame(animRafRef.current);
 
     const startTime = performance.now();
-    // Plays full 24-frame 360° turn right as the section glides into view, landing squarely on front (00458)
-    const duration = 1750;
-    const totalFrames = LOVE_DOU_FRAMES.length;
+    // Reverse direction (23 -> 0), settle softly on front frame 0 with ZERO end-of-spin twitch
+    const duration = 1280;
+    const maxIdx = LOVE_DOU_FRAMES.length - 1;
+    let lockedFinal = false;
 
     const tick = (now: number) => {
       const rawT = clamp01((now - startTime) / duration);
-      const entry = easeOutCubic(clamp01(rawT / 0.58));
-      const spinP = easeOutCubic(rawT);
-      const frameIdx = Math.min(
-        totalFrames - 1,
-        Math.round(spinP * (totalFrames - 1))
-      );
+      // Entrance glide & rotation finish gracefully together by rawT = 0.88
+      const settledT = clamp01(rawT / 0.88);
+      const entry = easeOutCubic(settledT);
+      const turnT = easeOutCubic(clamp01(rawT / 0.82));
+      const turnDone = rawT >= 0.82;
 
-      if (frameIdx !== lastFrameRef.current) {
-        renderFrame(frameIdx);
+      if (turnDone) {
+        if (!lockedFinal) {
+          lockedFinal = true;
+          renderFrame(0, false);
+        }
+      } else {
+        // Count DOWN from maxIdx (23) -> 0 so rotation direction is reversed
+        const floatIdx = maxIdx * (1 - turnT);
+        const frameFloor = Math.ceil(floatIdx);
+        const frameNext = Math.max(0, frameFloor - 1);
+        const frac = frameFloor - floatIdx;
+
+        if (!imagesRef.current[frameFloor]) {
+          loadSingleImage(LOVE_DOU_FRAMES[frameFloor]);
+        }
+        if (!imagesRef.current[frameNext]) {
+          loadSingleImage(LOVE_DOU_FRAMES[frameNext]);
+        }
+        const frameChanged = frameFloor !== lastFrameRef.current;
+        const shouldSkipOutlines =
+          !frameChanged ||
+          (frameFloor !== maxIdx && frameFloor !== 0 && frameFloor % 2 !== 0);
+        renderFrame(frameFloor, shouldSkipOutlines, frameNext, frac);
       }
 
       const isMobile = window.innerWidth < 768;
       const fanScale = isMobile ? 0.62 : 1;
+      const startOffsetX = isMobile ? 0 : Math.min(window.innerWidth * 0.38, 420);
+      // Mobile ONLY first-time entrance: dramatic sweep UP from below (185px -> 0) & shrink (2.05 -> 1.0)
+      const startOffsetY = isMobile ? 185 : 0;
+      const glideX = (1 - entry) * startOffsetX;
+      const glideY = (1 - entry) * startOffsetY;
+      const scaleVal = isMobile ? 2.05 - entry * 1.05 : 0.88 + entry * 0.12;
 
       if (douRef.current) {
-        const dx = isMobile ? 0 : (1 - entry) * 90;
-        const dy = isMobile ? (1 - entry) * 32 : 0;
-        douRef.current.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${0.9 + entry * 0.1})`;
-        douRef.current.style.opacity = `${Math.max(0.25, entry)}`;
+        douRef.current.style.transform = `translate3d(${glideX}px, ${glideY}px, 0) scale(${scaleVal})`;
+        // Delay zIndex drop until ghosts have completely faded out (prevents end-frame visual snap)
+        douRef.current.style.zIndex = isMobile && rawT < 0.96 ? '40' : '20';
+        douRef.current.style.opacity = `${Math.max(0.28, entry)}`;
       }
+
+      // Sacred rose-gold ghost afterimage trails (mobile first-time entrance only)
+      const showGhosts = isMobile && rawT < 0.96;
+      const ghostFadeOut = showGhosts
+        ? 1 - easeOutCubic(clamp01((rawT - 0.54) / 0.36))
+        : 0;
+      LOVE_GHOST_SPECS.forEach((spec, idx) => {
+        const el = ghostWrapRefs.current[idx];
+        if (!el) return;
+        if (!showGhosts || ghostFadeOut <= 0.01) {
+          el.style.opacity = '0';
+          return;
+        }
+        const delayedRaw = clamp01(rawT - spec.delay);
+        const delayedEntry = easeOutCubic(clamp01(delayedRaw / 0.88));
+        const gY = (1 - delayedEntry) * 185;
+        const gScale = 2.05 - delayedEntry * 1.05;
+        const gOpacity =
+          delayedRaw > 0.005
+            ? spec.baseOpacity * ghostFadeOut * clamp01(delayedRaw / 0.1)
+            : 0;
+        el.style.transform = `translate3d(0px, ${gY}px, 0) scale(${gScale})`;
+        el.style.opacity = `${gOpacity}`;
+      });
+
       if (textRef.current) {
-        const tx = isMobile ? 0 : (1 - entry) * -36;
-        const ty = isMobile ? (1 - entry) * 20 : 0;
+        const textP = isMobile
+          ? easeOutCubic(clamp01((rawT - 0.44) / 0.36))
+          : entry;
+        const tx = isMobile ? 0 : (1 - textP) * -42;
+        const ty = isMobile ? (1 - textP) * 20 : 0;
         textRef.current.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
-        textRef.current.style.opacity = `${entry}`;
+        textRef.current.style.opacity = `${textP}`;
       }
 
       LOVE_OUTLINE_SPECS.forEach((spec, idx) => {
         const el = outlineWrapRefs.current[idx];
         if (!el) return;
-        const p = easeOutCubic(clamp01((rawT - spec.delay) / 0.45));
-        el.style.transform = `translate3d(${(isMobile ? 0 : (1 - entry) * 90) + spec.offsetX * fanScale * p}px, ${(isMobile ? (1 - entry) * 32 : 0) + spec.offsetY * fanScale * p}px, 0) scale(${spec.scale})`;
+        const p = easeOutCubic(clamp01((rawT - 0.1 - spec.delay) / 0.4));
+        el.style.transform = `translate3d(${glideX + spec.offsetX * fanScale * p}px, ${glideY + spec.offsetY * fanScale * p}px, 0) scale(${spec.scale})`;
         el.style.opacity = `${p * spec.opacity}`;
       });
 
       if (rawT < 1) {
         animRafRef.current = requestAnimationFrame(tick);
+      } else {
+        ghostWrapRefs.current.forEach((el) => {
+          if (el) el.style.opacity = '0';
+        });
       }
     };
 
     animRafRef.current = requestAnimationFrame(tick);
   };
 
-  // Preload & decode all 24 clean RGBA frames
+  // Reuse shared stagedPreloader cache (and gracefully load on demand if user jumps straight here)
   useEffect(() => {
-    let cancelled = false;
-    imagesRef.current = new Array(LOVE_DOU_FRAMES.length).fill(null);
+    const srcToIdx = new Map<string, number>();
+    LOVE_DOU_FRAMES.forEach((src, idx) => srcToIdx.set(src, idx));
 
-    LOVE_DOU_FRAMES.forEach((src, idx) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = src;
-      img.onload = () => {
-        if (cancelled) return;
-        imagesRef.current[idx] = img;
-        if (idx === Math.max(0, lastFrameRef.current)) {
-          renderFrame(idx);
-        }
-      };
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
+    imagesRef.current = LOVE_DOU_FRAMES.map((src) => getCachedImage(src));
+    if (imagesRef.current[0]?.complete && imagesRef.current[0].naturalWidth > 0) {
+      renderFrame(Math.max(0, lastFrameRef.current));
+    }
+
+    const unsubscribe = subscribeImageReady((src, img) => {
+      const idx = srcToIdx.get(src);
+      if (idx === undefined) return;
       imagesRef.current[idx] = img;
+      if (idx === Math.max(0, lastFrameRef.current) || lastFrameRef.current === -1) {
+        renderFrame(Math.max(0, lastFrameRef.current));
+      }
     });
 
     return () => {
-      cancelled = true;
+      unsubscribe();
     };
   }, []);
 
@@ -207,8 +330,13 @@ export function LoveDouStage() {
       }
       outlineCanvasRefs.current.forEach((c) => {
         if (!c) return;
-        c.width = 360;
-        c.height = 640;
+        c.width = 240;
+        c.height = 426;
+      });
+      ghostCanvasRefs.current.forEach((gc) => {
+        if (!gc) return;
+        gc.width = 200;
+        gc.height = 356;
       });
       renderFrame(Math.max(0, lastFrameRef.current));
     };
@@ -226,11 +354,11 @@ export function LoveDouStage() {
 
       if (entering && !hasAutoPlayedRef.current) {
         hasAutoPlayedRef.current = true;
+        // Kick off on-demand loading for frames if Stage 2 hasn't finished yet
+        LOVE_DOU_FRAMES.forEach((src) => {
+          if (!getCachedImage(src)) loadSingleImage(src);
+        });
         playFullTurn();
-      } else if (!entering && hasAutoPlayedRef.current) {
-        hasAutoPlayedRef.current = false;
-        cancelAnimationFrame(animRafRef.current);
-        lastFrameRef.current = -1;
       }
     };
 
@@ -254,13 +382,24 @@ export function LoveDouStage() {
       startX: e.clientX,
       startFrame: Math.max(0, lastFrameRef.current),
     };
+    LOVE_DOU_FRAMES.forEach((src) => {
+      if (!getCachedImage(src)) loadSingleImage(src);
+    });
   };
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!dragStateRef.current.active) return;
     const deltaX = e.clientX - dragStateRef.current.startX;
     const frameStep = Math.round(deltaX / 10);
-    renderFrame(dragStateRef.current.startFrame + frameStep);
+    // Intuitive opposite drag direction
+    const nextIdx =
+      (((dragStateRef.current.startFrame - frameStep) % LOVE_DOU_FRAMES.length) +
+        LOVE_DOU_FRAMES.length) %
+      LOVE_DOU_FRAMES.length;
+    if (!imagesRef.current[nextIdx]) {
+      loadSingleImage(LOVE_DOU_FRAMES[nextIdx]);
+    }
+    renderFrame(nextIdx);
   };
 
   const onPointerUp = () => {
@@ -271,8 +410,29 @@ export function LoveDouStage() {
     <section
       id="section-love"
       ref={sectionRef}
-      className="relative z-10 flex min-h-[100svh] items-center overflow-hidden border-b border-white/[0.08] px-[6%] py-20 md:py-24"
+      className="relative z-10 flex min-h-[88svh] items-center overflow-hidden border-b border-white/[0.08] px-[6%] pt-16 pb-10 md:min-h-[100svh] md:py-24"
     >
+      {/* Soft Blurred Dou Photo Backdrop + Rose Pink Light Wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+      >
+        <img
+          src={LOVE_DOU_FRAMES[0]}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-[115svh] w-auto max-w-none translate-x-[12%] scale-[1.35] object-contain opacity-20 blur-3xl saturate-[1.38] contrast-[1.1] brightness-[1.06] lg:h-[120vh] lg:translate-x-[22%]"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 72% at 72% 50%, rgba(255, 148, 180, 0.28) 0%, rgba(235, 102, 134, 0.16) 45%, transparent 76%)',
+          }}
+        />
+      </div>
+
       {/* Drifting Rose-Amber Ambient Orbs */}
       <div
         aria-hidden="true"
@@ -295,6 +455,7 @@ export function LoveDouStage() {
         {/* Copy */}
         <div
           ref={textRef}
+          style={reducedMotion ? undefined : { opacity: 0 }}
           className="order-2 flex flex-col items-center text-center will-change-transform md:order-1 md:col-span-6 md:items-start md:text-left"
         >
           <div
@@ -319,17 +480,12 @@ export function LoveDouStage() {
               href={GTG_LAMP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-glass-secondary inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-full border-[#eb7a88]/50 px-6 py-2.5 text-sm font-semibold text-[#ffe3e7] transition-all hover:border-[#eb7a88]/85 active:scale-[0.98]"
+              className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-full border border-[#fbcfe8]/65 bg-gradient-to-br from-[#f472b6] via-[#ec4899] to-[#db2777] px-6 py-2.5 text-sm font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,240,248,0.55),0_10px_28px_-6px_rgba(236,72,153,0.55)] backdrop-blur-xl transition-all hover:from-[#f9a8d4] hover:via-[#f472b6] hover:to-[#ec4899] hover:shadow-[inset_0_1px_1px_rgba(255,245,250,0.7),0_14px_34px_-6px_rgba(244,114,182,0.65)] active:scale-[0.98]"
             >
               <span>安奉姻緣斗</span>
-              <ArrowUpRight className="h-4 w-4 text-[#eb7a88]" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 text-[#fff1f2]" aria-hidden="true" />
             </a>
           </div>
-          {!reducedMotion && (
-            <p className="mt-3 text-[0.72rem] text-[#9e868a]">
-              左右拖曳斗燈可自由轉圈檢視每一面細節
-            </p>
-          )}
         </div>
 
         {/* Full 24-frame 360° Canvas + Left-3/Right-3 Thin Glowing Outlines */}
@@ -370,16 +526,67 @@ export function LoveDouStage() {
                 </div>
               ))}
 
+              {/* Sacred Rose-Gold Ghost Afterimage Layers (Mobile First-Time Entrance Only) */}
+              {LOVE_GHOST_SPECS.map((spec, idx) => (
+                <div
+                  key={`love-ghost-${idx}`}
+                  ref={(el) => {
+                    ghostWrapRefs.current[idx] = el;
+                  }}
+                  aria-hidden="true"
+                  style={{
+                    opacity: 0,
+                    zIndex: spec.z,
+                    filter: `blur(${spec.blurPx}px) drop-shadow(0 0 18px ${spec.glow})`,
+                  }}
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center will-change-transform md:hidden"
+                >
+                  <canvas
+                    ref={(el) => {
+                      ghostCanvasRefs.current[idx] = el;
+                    }}
+                    style={{ filter: LOVE_DOU_FILTER }}
+                    className="aspect-[9/16] h-full w-auto object-contain"
+                  />
+                </div>
+              ))}
+
               <div
                 ref={douRef}
-                className="relative z-10 flex h-full items-center justify-center will-change-transform"
+                style={{ opacity: 0 }}
+                className="relative z-20 flex h-full items-center justify-center will-change-transform"
               >
-                <canvas
-                  ref={mainCanvasRef}
-                  role="img"
-                  aria-label="廣天宮 姻緣斗 實體斗燈"
-                  className="aspect-[9/16] h-full w-auto object-contain drop-shadow-[0_24px_54px_rgba(235,122,136,0.34)]"
-                />
+                <div className="relative aspect-[9/16] h-full">
+                  <canvas
+                    ref={mainCanvasRef}
+                    role="img"
+                    aria-label="廣天宮 姻緣斗 實體斗燈"
+                    style={{ filter: LOVE_DOU_FILTER }}
+                    className="h-full w-full object-contain drop-shadow-[0_24px_54px_rgba(235,122,136,0.34)]"
+                  />
+                  {/* Breathing Sacred Glow Overlay on the Lit Red Dou Lamp Bulb */}
+                  <div
+                    ref={bulbGlowRef}
+                    aria-hidden="true"
+                    style={{ opacity: 0 }}
+                    className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
+                  >
+                    <div
+                      className="animate-lamp-glow absolute left-[48%] top-[55%] h-[18%] w-[34%] rounded-full blur-xl mix-blend-screen"
+                      style={{
+                        background:
+                          'radial-gradient(circle, rgba(255, 224, 150, 0.92) 0%, rgba(255, 86, 48, 0.68) 40%, rgba(224, 48, 42, 0.24) 70%, transparent 100%)',
+                      }}
+                    />
+                    <div
+                      className="animate-lamp-glow absolute left-[48%] top-[55%] h-[8%] w-[16%] rounded-full blur-md mix-blend-screen"
+                      style={{
+                        background:
+                          'radial-gradient(circle, rgba(255, 248, 220, 0.96) 0%, rgba(255, 138, 72, 0.68) 55%, transparent 100%)',
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
             </>
           )}

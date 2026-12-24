@@ -90,7 +90,7 @@ export function EmberBackdropCanvas() {
       return {
         x: Math.random(),
         y: Math.random(),
-        radius: 1.8 + (i % 3) * 0.65,
+        radius: 1.0 + (i % 3) * 0.35,
         depth,
         baseUpSpeed: 26 + (i % 4) * 6,
         scrollFactor: 1.05,

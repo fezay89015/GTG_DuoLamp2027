@@ -154,12 +154,43 @@ body {
   animation: orb-drift-b 18s ease-in-out infinite;
 }
 
+@keyframes lamp-hang-sway {
+  0%, 100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+.animate-lamp-sway {
+  transform-origin: top center;
+  animation: lamp-hang-sway 6.8s ease-in-out infinite;
+}
+
+@keyframes lamp-glow-pulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+}
+
+.animate-lamp-glow {
+  animation: lamp-glow-pulse 2.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-orb-a,
-  .animate-orb-b {
+  .animate-orb-b,
+  .animate-lamp-sway,
+  .animate-lamp-glow {
     animation: none;
   }
 }

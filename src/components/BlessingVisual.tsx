@@ -181,6 +181,28 @@ export function BlessingVisual({ id, className = 'h-48' }: BlessingVisualProps) 
     );
   }
 
+  if (id === 'wealth-lamp' && failedSrc !== LAMP_ASSETS.wealthLamp) {
+    return (
+      <div className={`relative flex items-center justify-center ${className}`}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full blur-2xl"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(245,155,76,0.34) 0%, rgba(184,32,26,0.16) 55%, transparent 75%)',
+          }}
+        />
+        <img
+          src={LAMP_ASSETS.wealthLamp}
+          alt="廣天宮 財神燈 實體燈座"
+          referrerPolicy="no-referrer"
+          onError={() => setFailedSrc(LAMP_ASSETS.wealthLamp)}
+          className="relative z-10 h-full w-auto object-contain drop-shadow-[0_14px_28px_rgba(245,130,41,0.36)]"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={`relative flex items-center justify-center ${className}`}>
       <div

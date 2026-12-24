@@ -6,6 +6,7 @@ export type BlessingId =
   | 'wealth-dou'
   | 'love-dou'
   | 'bright-lamp'
+  | 'wealth-lamp'
   | 'yuelao-lamp'
   | 'taisui-lamp';
 
@@ -31,6 +32,10 @@ export interface DouArtifactItem {
   name: string;
   meaning: string;
   image: string;
+  isCutout?: boolean;
+  blendDarkBg?: boolean;
+  previewRotate?: number;
+  previewScale?: number;
   cropPosition: string;
   pinTop: string;
   pinLeft: string;

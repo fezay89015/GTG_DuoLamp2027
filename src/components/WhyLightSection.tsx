@@ -5,7 +5,7 @@ export function WhyLightSection() {
   return (
     <section
       id="section-why-light"
-      className="relative z-10 flex min-h-[100svh] flex-col justify-center border-b border-white/[0.1] px-[5%] py-20 md:py-28"
+      className="relative z-10 flex min-h-0 flex-col justify-start border-b border-white/[0.1] px-[5%] pt-12 pb-16 sm:min-h-[100svh] sm:justify-center sm:py-24 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1160px]">
         {/* Header Row Matching Reference Screenshot (Dropdown Removed) */}
@@ -28,8 +28,8 @@ export function WhyLightSection() {
 
         {/* Apple-style Horizontal Snap Gallery on Mobile, 3x2 Bento Grid on Tablet/Desktop */}
         <div className="no-scrollbar -mx-[5%] mt-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-[5%] pb-2 sm:mx-0 sm:mt-5 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
-          {/* Card 1: Cropped Flagship Dou Peeking From Bottom */}
-          <article className="surface-liquid-glass flex min-h-[260px] w-[78vw] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[1.6rem] px-6 pt-6 text-center sm:min-h-[290px] sm:w-auto sm:pt-7">
+          {/* Card 1: Full Uncropped Flagship Dou */}
+          <article className="surface-liquid-glass flex min-h-[280px] w-[78vw] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[1.6rem] px-6 py-6 text-center sm:min-h-[300px] sm:w-auto sm:py-7">
             <div>
               <p className="text-[1.05rem] font-semibold leading-[1.45] text-[#faf6f2]">
                 專屬實體斗燈坐鎮
@@ -38,12 +38,12 @@ export function WhyLightSection() {
               </p>
               <p className="mt-1.5 text-xs text-[#a89993]">穩固正財與事業底氣</p>
             </div>
-            <div className="relative mt-4 flex h-40 w-full items-end justify-center overflow-hidden">
+            <div className="relative mt-4 flex h-44 w-full items-center justify-center sm:h-48">
               <img
                 src={WEALTH_DOU_FRAMES[0]}
-                alt="平安財利斗局部特寫"
+                alt="平安財利斗 完整實拍"
                 referrerPolicy="no-referrer"
-                className="h-[190%] w-auto translate-y-[42%] object-contain drop-shadow-[0_-10px_28px_rgba(224,77,31,0.45)]"
+                className="h-full w-auto object-contain drop-shadow-[0_10px_28px_rgba(224,77,31,0.45)]"
               />
             </div>
           </article>

@@ -1,6 +1,6 @@
-import { ExternalLink, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { GTG_LAMP_URL } from '../config/scrollytelling';
+import { BRAND_LOGO_SRC } from '../config/scrollytelling';
 
 interface NavbarProps {
   onNavigate: (sectionId: string) => void;
@@ -10,9 +10,7 @@ const NAV_ITEMS = [
   { id: 'section-wealth', label: '平安財利斗' },
   { id: 'section-love', label: '姻緣斗' },
   { id: 'section-artifacts', label: '法器' },
-  { id: 'section-lamps', label: '光明燈' },
-  { id: 'section-lamps-taisui', targetId: 'section-lamps', label: '太歲燈' },
-  { id: 'section-lamps-yuelao', targetId: 'section-lamps', label: '月老燈' },
+  { id: 'section-lamps', label: '光明燈 / 財神燈 / 太歲燈 / 月老燈' },
   { id: 'section-why-light', label: '為什麼點燈' },
   { id: 'section-compare', label: '比較' },
 ];
@@ -105,31 +103,34 @@ export function Navbar({ onNavigate }: NavbarProps) {
             e.preventDefault();
             handleSelect('section-hero');
           }}
-          className="whitespace-nowrap shrink-0 text-[0.95rem] font-semibold tracking-[-0.02em] text-[#faf6f2] transition-opacity hover:opacity-85 md:text-[1.05rem]"
+          className="flex shrink-0 items-center transition-opacity hover:opacity-90"
+          aria-label="台中廣天宮"
         >
-          廣天宮 · 年Duo斗燈
+          <img
+            src={BRAND_LOGO_SRC}
+            alt="台中廣天宮"
+            className="h-7 w-auto object-contain md:h-8"
+          />
+          <span className="sr-only">台中廣天宮</span>
         </a>
 
         {/* Desktop Centered Nav */}
         <nav
           aria-label="主導覽列"
-          className="hidden flex-1 items-center justify-center gap-5 px-1 text-[0.81rem] font-medium text-[#b5a39b] md:flex"
+          className="hidden flex-1 items-center justify-center gap-2.5 px-1 text-[0.8rem] font-medium text-[#b5a39b] md:flex lg:gap-4"
         >
           {NAV_ITEMS.map((item) => {
-            const target = item.targetId ?? item.id;
-            const isActive =
-              activeId === target ||
-              (item.id === 'section-lamps-yuelao' && activeId === 'section-lamps');
+            const isActive = activeId === item.id;
             return (
               <a
                 key={item.id}
                 ref={(el) => {
                   linkRefs.current[item.id] = el;
                 }}
-                href={`#${target}`}
+                href={`#${item.id}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  handleSelect(target);
+                  handleSelect(item.id);
                 }}
                 className={`whitespace-nowrap shrink-0 rounded-full px-2.5 py-1 transition-all ${
                   isActive
@@ -145,13 +146,14 @@ export function Navbar({ onNavigate }: NavbarProps) {
 
         <div className="flex shrink-0 items-center gap-2">
           <a
-            href={GTG_LAMP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-glass-primary inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 text-[0.74rem] font-medium text-white transition-all duration-200 active:scale-[0.98] md:gap-1.5 md:px-4 md:text-[0.78rem]"
+            href="#section-hero"
+            onClick={(e) => {
+              e.preventDefault();
+              handleSelect('section-hero');
+            }}
+            className="inline-flex items-baseline whitespace-nowrap shrink-0 px-1 py-1 text-[0.95rem] font-bold tracking-[-0.025em] text-keynote-silver transition-opacity hover:opacity-85 md:text-[1.05rem]"
           >
-            <span>立即安奉</span>
-            <ExternalLink className="h-3 w-3 opacity-90" aria-hidden="true" />
+            年&nbsp;<span className="text-keynote-vermilion">Duo</span>&nbsp;斗燈
           </a>
 
           {/* Apple-style Mobile Menu Toggle */}
@@ -171,28 +173,27 @@ export function Navbar({ onNavigate }: NavbarProps) {
         </div>
       </div>
 
-      {/* Apple-style Frosted Mobile Quick-Jump Sheet */}
+      {/* Borderless Vertical Single-Column Mobile Menu Divided by Hairline Rules */}
       {menuOpen && (
         <nav
           aria-label="行動版導覽選單"
-          className="border-t border-white/[0.08] bg-[#070304]/95 px-[5%] py-4 backdrop-blur-2xl md:hidden"
+          className="border-t border-white/[0.08] bg-[#070304]/96 px-[6%] py-2 backdrop-blur-2xl md:hidden"
         >
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="flex flex-col divide-y divide-white/[0.1]">
             {NAV_ITEMS.map((item) => {
-              const target = item.targetId ?? item.id;
-              const isActive = activeId === target;
+              const isActive = activeId === item.id;
               return (
                 <a
                   key={item.id}
-                  href={`#${target}`}
+                  href={`#${item.id}`}
                   onClick={(e) => {
                     e.preventDefault();
-                    handleSelect(target);
+                    handleSelect(item.id);
                   }}
-                  className={`rounded-xl border-y px-3 py-2.5 text-sm transition-colors ${
+                  className={`py-3.5 text-[0.95rem] tracking-wide transition-colors ${
                     isActive
-                      ? 'border-[#f5c36d]/65 bg-[#f58229]/14 font-semibold text-[#fff3d6]'
-                      : 'border-white/[0.08] text-[#c7b6ae] active:bg-white/[0.08]'
+                      ? 'font-semibold text-[#ffd7a1]'
+                      : 'text-[#d4c3bb] active:text-white'
                   }`}
                 >
                   {item.label}

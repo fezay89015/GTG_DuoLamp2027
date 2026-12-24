@@ -7,6 +7,11 @@ import {
   buildHollowOutline,
   WEALTH_OUTLINE_SPECS,
 } from '../utils/contourOutline';
+import {
+  getCachedImage,
+  loadSingleImage,
+  subscribeImageReady,
+} from '../utils/stagedPreloader';
 
 function clamp01(v: number) {
   return Math.max(0, Math.min(1, v));
@@ -24,6 +29,16 @@ function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
+// Exact back frame (00346 = 八卦陰陽面) -> calm, monotonic turn to front (00000 = 三重金元寶)
+const WEALTH_BACK_START_IDX = 21;
+const WEALTH_TURN_STEPS = WEALTH_DOU_FRAMES.length - WEALTH_BACK_START_IDX; // 17 steps -> lands cleanly on 0
+
+const WEALTH_GHOST_SPECS = [
+  { delay: 0.055, baseOpacity: 0.32, blurPx: 1.5, glow: 'rgba(245, 195, 109, 0.5)', z: 39 },
+  { delay: 0.11, baseOpacity: 0.2, blurPx: 3, glow: 'rgba(245, 155, 76, 0.38)', z: 38 },
+  { delay: 0.165, baseOpacity: 0.11, blurPx: 5, glow: 'rgba(224, 108, 42, 0.26)', z: 37 },
+];
+
 /**
  * 平安財利斗 — 兩段式流暢演出（自動 360° 旋轉登場 + 一滾直達十大法器互動）：
  * 1. 進入畫面自動播完 38 幀 360°（背面 17 → 37 → 正面 0），背後六條微發光極細金線對稱散開；
@@ -34,9 +49,12 @@ export function WealthDouStage() {
   const trackRef = useRef<HTMLElement | null>(null);
   const douLayerRef = useRef<HTMLDivElement | null>(null);
   const douCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ghostWrapRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const ghostCanvasRefs = useRef<(HTMLCanvasElement | null)[]>([]);
   const outlineWrapRefs = useRef<(HTMLDivElement | null)[]>([]);
   const outlineCanvasRefs = useRef<(HTMLCanvasElement | null)[]>([]);
   const pinHaloRef = useRef<HTMLDivElement | null>(null);
+  const bulbGlowRef = useRef<HTMLDivElement | null>(null);
   const pinsLayerRef = useRef<HTMLDivElement | null>(null);
   const introRef = useRef<HTMLDivElement | null>(null);
   const artifactsPanelRef = useRef<HTMLDivElement | null>(null);
@@ -44,9 +62,10 @@ export function WealthDouStage() {
   const scratchRef = useRef<HTMLCanvasElement | null>(null);
   const imagesRef = useRef<(HTMLImageElement | null)[]>([]);
   const lastFrameRef = useRef<number>(-1);
+  const lastDrawnFrameRef = useRef<number>(-1);
   const interactiveRef = useRef<boolean>(false);
   const introSpinStartRef = useRef<number | null>(null);
-  const introVisibleRef = useRef<boolean>(false);
+  const hasPlayedIntroRef = useRef<boolean>(false);
   const manualFrameRef = useRef<number | null>(null);
   const dragStateRef = useRef<{ active: boolean; startX: number; startFrame: number }>({
     active: false,
@@ -60,9 +79,34 @@ export function WealthDouStage() {
   const activeArtifact =
     DOU_ARTIFACTS.find((a) => a.id === selectedId) ?? DOU_ARTIFACTS[0];
 
-  const drawMainAndOutlines = (frameIndex: number) => {
-    const img = imagesRef.current[frameIndex] ?? imagesRef.current[0];
-    if (!img || !img.complete || img.naturalWidth === 0) return;
+  const drawMainAndOutlines = (
+    frameIndex: number,
+    skipOutlines = false,
+    blendFrameIdx?: number,
+    blendAlpha = 0
+  ): boolean => {
+    let img = imagesRef.current[frameIndex];
+    let usedIdx = frameIndex;
+
+    // Never snap back to frame 0 mid-spin when an intermediate frame is still decoding!
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      if (lastDrawnFrameRef.current !== -1) {
+        return false;
+      }
+      // First paint only: fall back to any already-decoded frame (prefer exact back 21 then 0)
+      const firstReady =
+        imagesRef.current[WEALTH_BACK_START_IDX]?.complete &&
+        imagesRef.current[WEALTH_BACK_START_IDX]!.naturalWidth > 0
+          ? WEALTH_BACK_START_IDX
+          : imagesRef.current[0]?.complete && imagesRef.current[0].naturalWidth > 0
+            ? 0
+            : imagesRef.current.findIndex(
+                (i) => i && i.complete && i.naturalWidth > 0
+              );
+      if (firstReady === -1) return false;
+      img = imagesRef.current[firstReady]!;
+      usedIdx = firstReady;
+    }
 
     const canvas = douCanvasRef.current;
     if (canvas) {
@@ -74,9 +118,42 @@ export function WealthDouStage() {
         const scale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
         const dw = img.naturalWidth * scale;
         const dh = img.naturalHeight * scale;
+        ctx.globalAlpha = 1;
         ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+
+        // Smooth sub-frame optical crossfade for silky 60fps turntable motion
+        if (
+          blendFrameIdx !== undefined &&
+          blendAlpha > 0.04 &&
+          blendAlpha < 0.96
+        ) {
+          const nextImg = imagesRef.current[blendFrameIdx];
+          if (nextImg && nextImg.complete && nextImg.naturalWidth > 0) {
+            const nScale = Math.min(
+              cw / nextImg.naturalWidth,
+              ch / nextImg.naturalHeight
+            );
+            const ndw = nextImg.naturalWidth * nScale;
+            const ndh = nextImg.naturalHeight * nScale;
+            ctx.globalAlpha = blendAlpha * 0.82;
+            ctx.drawImage(nextImg, (cw - ndw) * 0.5, (ch - ndh) * 0.5, ndw, ndh);
+            ctx.globalAlpha = 1;
+          }
+        }
       }
+
+      // Copy main canvas into low-res ghost echo layers for silky mobile entrance trails
+      ghostCanvasRefs.current.forEach((gc) => {
+        if (!gc) return;
+        const gctx = gc.getContext('2d');
+        if (!gctx) return;
+        gctx.clearRect(0, 0, gc.width, gc.height);
+        gctx.drawImage(canvas, 0, 0, gc.width, gc.height);
+      });
     }
+
+    lastDrawnFrameRef.current = usedIdx;
+    if (skipOutlines) return true;
 
     if (!scratchRef.current) {
       scratchRef.current = document.createElement('canvas');
@@ -92,31 +169,40 @@ export function WealthDouStage() {
         1.1
       );
     });
+    return true;
   };
 
   useEffect(() => {
-    let cancelled = false;
-    imagesRef.current = new Array(WEALTH_DOU_FRAMES.length).fill(null);
+    const srcToIdx = new Map<string, number>();
+    WEALTH_DOU_FRAMES.forEach((src, idx) => srcToIdx.set(src, idx));
 
-    WEALTH_DOU_FRAMES.forEach((src, idx) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.src = src;
-      img.onload = () => {
-        if (cancelled) return;
-        imagesRef.current[idx] = img;
-        if (idx === Math.max(0, lastFrameRef.current)) {
-          drawMainAndOutlines(idx);
-        }
-      };
-      if (typeof img.decode === 'function') {
-        img.decode().catch(() => {});
-      }
+    imagesRef.current = WEALTH_DOU_FRAMES.map((src) => getCachedImage(src));
+    if (
+      imagesRef.current[WEALTH_BACK_START_IDX]?.complete &&
+      imagesRef.current[WEALTH_BACK_START_IDX]!.naturalWidth > 0
+    ) {
+      drawMainAndOutlines(WEALTH_BACK_START_IDX);
+    } else if (imagesRef.current[0]?.complete && imagesRef.current[0].naturalWidth > 0) {
+      drawMainAndOutlines(0);
+    } else {
+      loadSingleImage(WEALTH_DOU_FRAMES[WEALTH_BACK_START_IDX]);
+      loadSingleImage(WEALTH_DOU_FRAMES[0]);
+    }
+
+    const unsubscribe = subscribeImageReady((src, img) => {
+      const idx = srcToIdx.get(src);
+      if (idx === undefined) return;
       imagesRef.current[idx] = img;
+      if (
+        idx === Math.max(0, lastFrameRef.current) ||
+        lastDrawnFrameRef.current === -1
+      ) {
+        drawMainAndOutlines(Math.max(0, lastFrameRef.current));
+      }
     });
 
     return () => {
-      cancelled = true;
+      unsubscribe();
     };
   }, []);
 
@@ -134,8 +220,13 @@ export function WealthDouStage() {
       }
       outlineCanvasRefs.current.forEach((c) => {
         if (!c) return;
-        c.width = 351;
-        c.height = 650;
+        c.width = 240;
+        c.height = 444;
+      });
+      ghostCanvasRefs.current.forEach((gc) => {
+        if (!gc) return;
+        gc.width = 200;
+        gc.height = 370;
       });
       drawMainAndOutlines(Math.max(0, lastFrameRef.current));
     };
@@ -146,7 +237,8 @@ export function WealthDouStage() {
     let rafId = 0;
     let currStage = 0;
     let initialized = false;
-    const spinDuration = 1900;
+    // Sync turn duration cleanly with entrance arrival so the Dou locks onto front right as it settles
+    const spinDuration = 1280;
 
     const tick = (now: number) => {
       if (trackRef.current) {
@@ -156,13 +248,10 @@ export function WealthDouStage() {
         const fanScale = isDesktop ? 1 : 0.62;
 
         const inView = rect.top < vh * 0.94 && rect.bottom > vh * 0.12;
-        if (inView && !introVisibleRef.current) {
-          introVisibleRef.current = true;
+        // Play-ONCE: trigger dramatic slide-in + smooth half-turn only on the first entry
+        if (inView && !hasPlayedIntroRef.current) {
+          hasPlayedIntroRef.current = true;
           introSpinStartRef.current = now;
-          manualFrameRef.current = null;
-        } else if (!inView && introVisibleRef.current) {
-          introVisibleRef.current = false;
-          introSpinStartRef.current = null;
           manualFrameRef.current = null;
         }
 
@@ -171,77 +260,174 @@ export function WealthDouStage() {
           currStage = targetStage;
           initialized = true;
         } else {
-          currStage += (targetStage - currStage) * 0.14;
+          // Slower, weighted damping for a calm cinematic glide into 法器 view
+          currStage += (targetStage - currStage) * 0.068;
         }
 
-        // Auto-played smooth full back->front rotation right upon entering Phase 1
+        // Smooth monotonic half-turn: exact back (idx 21, 八卦面) -> 鳳凰 side -> exact front (idx 0, 三重金元寶)
         const spinT =
           introSpinStartRef.current !== null
             ? clamp01((now - introSpinStartRef.current) / spinDuration)
-            : currStage > 0.02
-              ? 1
-              : 0;
+            : 0;
         const spinEase = easeOutCubic(spinT);
-        const turnDone = spinT >= 0.99 || currStage >= 0.35;
-        const backToFrontSteps = WEALTH_DOU_FRAMES.length - 17; // 17..37 -> 0
+        // Guarantee front frame lock once the entrance settles or user starts scrolling forward
+        const entrySettled = spinT >= 0.88;
         const inArtifactsView = currStage >= 0.34;
+        const turnDone = entrySettled || inArtifactsView;
         if (inArtifactsView && manualFrameRef.current !== null) {
           manualFrameRef.current = null;
         }
 
-        const autoFrameIdx =
-          turnDone || inArtifactsView
-            ? 0
-            : (17 + Math.round(spinEase * backToFrontSteps)) %
-              WEALTH_DOU_FRAMES.length;
-        const frameIdx =
-          !inArtifactsView && manualFrameRef.current !== null
-            ? manualFrameRef.current
-            : autoFrameIdx;
+        const floatStep = turnDone
+          ? WEALTH_TURN_STEPS
+          : hasPlayedIntroRef.current
+            ? Math.min(WEALTH_TURN_STEPS, spinEase * (WEALTH_TURN_STEPS / 0.88))
+            : 0;
+        const clampedStep = Math.min(WEALTH_TURN_STEPS, floatStep);
+        const stepFloor = Math.floor(clampedStep);
+        const stepCeil = Math.min(WEALTH_TURN_STEPS, stepFloor + 1);
+        const stepFrac = clampedStep - stepFloor;
 
-        if (frameIdx !== lastFrameRef.current) {
+        const autoFrameIdx = turnDone
+          ? 0
+          : (WEALTH_BACK_START_IDX + stepFloor) % WEALTH_DOU_FRAMES.length;
+        const blendIdx = turnDone
+          ? undefined
+          : (WEALTH_BACK_START_IDX + stepCeil) % WEALTH_DOU_FRAMES.length;
+
+        const isManual = !inArtifactsView && manualFrameRef.current !== null;
+        const frameIdx = isManual ? manualFrameRef.current! : autoFrameIdx;
+
+        if (!isManual && hasPlayedIntroRef.current && !turnDone) {
+          if (!imagesRef.current[frameIdx]) {
+            loadSingleImage(WEALTH_DOU_FRAMES[frameIdx]);
+          }
+          if (blendIdx !== undefined && !imagesRef.current[blendIdx]) {
+            loadSingleImage(WEALTH_DOU_FRAMES[blendIdx]);
+          }
+          const frameChanged = frameIdx !== lastFrameRef.current;
+          const skipOutlines =
+            !frameChanged ||
+            (frameIdx !== WEALTH_BACK_START_IDX && frameIdx !== 0 && stepFloor % 2 !== 0);
           lastFrameRef.current = frameIdx;
-          drawMainAndOutlines(frameIdx);
+          drawMainAndOutlines(frameIdx, skipOutlines, blendIdx, stepFrac);
+        } else if (frameIdx !== lastFrameRef.current) {
+          lastFrameRef.current = frameIdx;
+          if (!imagesRef.current[frameIdx]) {
+            loadSingleImage(WEALTH_DOU_FRAMES[frameIdx]);
+          }
+          drawMainAndOutlines(frameIdx, false);
+        } else if (
+          lastDrawnFrameRef.current !== frameIdx &&
+          imagesRef.current[frameIdx]?.complete
+        ) {
+          drawMainAndOutlines(frameIdx, false);
         }
 
-        // Phase 1 -> Phase 2 glide (Left Large -> Right Normal on Desktop; Upper -> Top on Mobile)
-        const moveRightP = easeInOut(clamp01((currStage - 0.18) / 0.42));
+        // Entrance motion settles RIGHT as the Dou clicks squarely onto front frame 0
+        const entryP = easeOutCubic(clamp01(spinT / 0.88));
+        const effectiveEntry = Math.max(
+          hasPlayedIntroRef.current ? entryP : 0,
+          clamp01(currStage / 0.14)
+        );
 
-        const douLeftPct = isDesktop ? lerp(25, 76, moveRightP) : 50;
-        const douTopPct = isDesktop ? 50 : lerp(33, 21, moveRightP);
-        const douScale = isDesktop
-          ? lerp(1.2, 0.96, moveRightP)
-          : lerp(1.04, 0.72, moveRightP);
+        // Phase 1 -> Phase 2 glide starts ONLY AFTER intro text fades out (zero collision!)
+        const moveRightP = easeInOut(clamp01((currStage - 0.20) / 0.44));
+
+        const baseLeftPct = isDesktop ? lerp(-12, 23, effectiveEntry) : 50;
+        // Mobile ONLY first-time entrance: dramatic sweep UP from lower stage (74% -> 29%) while shrinking (2.05x -> 1.0x)
+        const baseTopPct = isDesktop ? 50 : lerp(74, 29, effectiveEntry);
+        const douLeftPct = isDesktop ? lerp(baseLeftPct, 76, moveRightP) : 50;
+        const douTopPct = isDesktop ? 50 : lerp(baseTopPct, 21, moveRightP);
+        const entryScaleBoost = isDesktop
+          ? lerp(0.88, 1, effectiveEntry)
+          : lerp(2.05, 1, effectiveEntry);
+        const douScale =
+          (isDesktop
+            ? lerp(1.06, 0.94, moveRightP)
+            : lerp(1.0, 0.72, moveRightP)) * entryScaleBoost;
 
         if (douLayerRef.current) {
           douLayerRef.current.style.left = `${douLeftPct}%`;
           douLayerRef.current.style.top = `${douTopPct}%`;
           douLayerRef.current.style.transform = `translate3d(-50%, -50%, 0) scale(${douScale})`;
-          douLayerRef.current.style.opacity = `${Math.max(0.28, easeOutCubic(clamp01(spinT / 0.35)) || (currStage > 0.02 ? 1 : 0.28))}`;
+          // Sit ABOVE lower copy area during mobile first-time entrance sweep, then settle back to z-20
+          douLayerRef.current.style.zIndex =
+            !isDesktop && effectiveEntry < 0.88 ? '40' : '20';
+          douLayerRef.current.style.opacity = `${
+            currStage > 0.02
+              ? 1
+              : Math.max(0.3, easeOutCubic(clamp01(spinT / 0.22)))
+          }`;
         }
+
+        // Lit red bulb glow illuminates brightly whenever 平安財利斗 faces forward
+        if (bulbGlowRef.current) {
+          const distFromFront = Math.min(
+            frameIdx,
+            WEALTH_DOU_FRAMES.length - frameIdx
+          );
+          const frontGlow = clamp01(1 - distFromFront / 5);
+          bulbGlowRef.current.style.opacity = `${frontGlow * (inArtifactsView ? 0.95 : 0.9)}`;
+        }
+
+        // Sacred golden ghost afterimage trails (mobile first-time entrance only, fades out cleanly when settled)
+        const showGhosts =
+          !isDesktop && hasPlayedIntroRef.current && spinT < 0.96 && currStage < 0.14;
+        const ghostFadeOut = showGhosts
+          ? 1 - easeOutCubic(clamp01((spinT - 0.56) / 0.36))
+          : 0;
+        WEALTH_GHOST_SPECS.forEach((spec, idx) => {
+          const el = ghostWrapRefs.current[idx];
+          if (!el) return;
+          if (!showGhosts || ghostFadeOut <= 0.01) {
+            el.style.opacity = '0';
+            return;
+          }
+          const delayedRaw = clamp01(spinT - spec.delay);
+          const delayedEntry = easeOutCubic(clamp01(delayedRaw / 0.88));
+          const gTopPct = lerp(74, 29, delayedEntry);
+          const gScale = lerp(2.05, 1, delayedEntry);
+          const gOpacity =
+            delayedRaw > 0.005
+              ? spec.baseOpacity * ghostFadeOut * clamp01(delayedRaw / 0.1)
+              : 0;
+          el.style.left = '50%';
+          el.style.top = `${gTopPct}%`;
+          el.style.transform = `translate3d(-50%, -50%, 0) scale(${gScale})`;
+          el.style.opacity = `${gOpacity}`;
+        });
 
         // 6 Thin glowing hollow contour lines fanning symmetrically left-3 / right-3
         const fanFadeForPins = 1 - moveRightP * 0.62;
         WEALTH_OUTLINE_SPECS.forEach((spec, idx) => {
           const el = outlineWrapRefs.current[idx];
           if (!el) return;
-          const p = easeOutCubic(clamp01((spinT - spec.delay) / 0.42));
+          const p = hasPlayedIntroRef.current
+            ? easeOutCubic(clamp01((spinT - 0.14 - spec.delay) / 0.38))
+            : 0;
           el.style.transform = `translate3d(${spec.offsetX * fanScale * p}px, ${spec.offsetY * fanScale * p}px, 0) scale(${spec.scale})`;
           el.style.opacity = `${p * spec.opacity * fanFadeForPins}`;
         });
 
-        // Intro copy reveals with spin, folds upward during Phase 2 transition
-        const introEnter = easeOutCubic(clamp01(spinT / 0.45));
-        const introFold = 1 - clamp01((currStage - 0.16) / 0.22);
+        // Intro copy timing: on mobile waits until Dou clears upward (zero overlap!); on desktop clears BEFORE Dou moves right!
+        const introEnter = hasPlayedIntroRef.current
+          ? isDesktop
+            ? easeOutCubic(clamp01((spinT - 0.16) / 0.34))
+            : easeOutCubic(clamp01((spinT - 0.46) / 0.34))
+          : 0;
+        const introFold = 1 - clamp01((currStage - 0.03) / 0.16);
         const introOpacity = Math.max(0, introEnter * introFold);
         if (introRef.current) {
           introRef.current.style.opacity = `${introOpacity}`;
-          introRef.current.style.transform = `translate3d(${isDesktop ? (1 - introEnter) * 24 : 0}px, ${(1 - introFold) * -22}px, 0)`;
+          introRef.current.style.transform = `translate3d(${isDesktop ? (1 - introEnter) * 26 : 0}px, ${
+            isDesktop ? (1 - introFold) * -22 : (1 - introEnter) * 18 + (1 - introFold) * -18
+          }px, 0)`;
           introRef.current.style.pointerEvents = introOpacity > 0.25 ? 'auto' : 'none';
         }
 
         // Artifacts Panel & Pins unlock cleanly once Dou finishes gliding right
-        const artifactsReveal = easeOutCubic(clamp01((currStage - 0.46) / 0.28));
+        const artifactsReveal = easeOutCubic(clamp01((currStage - 0.56) / 0.30));
         if (artifactsPanelRef.current) {
           artifactsPanelRef.current.style.opacity = `${artifactsReveal}`;
           artifactsPanelRef.current.style.transform = `translate3d(0, ${(1 - artifactsReveal) * 18}px, 0)`;
@@ -285,7 +471,7 @@ export function WealthDouStage() {
 
   const onDouPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || interactiveRef.current) return;
-    if ((e.target as HTMLElement).closest('button')) return;
+    if ((e.target as HTMLElement).closest('button, a')) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const current = Math.max(0, lastFrameRef.current);
     manualFrameRef.current = current;
@@ -294,23 +480,33 @@ export function WealthDouStage() {
       startX: e.clientX,
       startFrame: current,
     };
+    WEALTH_DOU_FRAMES.forEach((src) => {
+      if (!getCachedImage(src)) loadSingleImage(src);
+    });
   };
 
   const onDouPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragStateRef.current.active) return;
     const deltaX = e.clientX - dragStateRef.current.startX;
-    const frameStep = Math.round(deltaX / 9);
+    // Effortless full 360° turn across ~190px drag distance
+    const frameStep = Math.round(deltaX / 5);
     const len = WEALTH_DOU_FRAMES.length;
-    const nextFrame = (((dragStateRef.current.startFrame + frameStep) % len) + len) % len;
+    const nextFrame = (((dragStateRef.current.startFrame - frameStep) % len) + len) % len;
     manualFrameRef.current = nextFrame;
     if (nextFrame !== lastFrameRef.current) {
       lastFrameRef.current = nextFrame;
-      drawMainAndOutlines(nextFrame);
+      if (!imagesRef.current[nextFrame]) {
+        loadSingleImage(WEALTH_DOU_FRAMES[nextFrame]);
+      }
+      // Skip heavy outline redraws while dragging for silky 60fps 360° spin
+      drawMainAndOutlines(nextFrame, true);
     }
   };
 
   const onDouPointerUp = () => {
+    if (!dragStateRef.current.active) return;
     dragStateRef.current.active = false;
+    drawMainAndOutlines(Math.max(0, lastFrameRef.current), false);
   };
 
   if (reducedMotion) {
@@ -368,6 +564,26 @@ export function WealthDouStage() {
       <span id="section-artifacts" className="sr-only" aria-hidden="true" />
 
       <div className="sticky top-0 flex h-[100svh] w-full items-center overflow-hidden px-[5%] pt-12 lg:px-[6%] lg:pt-10">
+        {/* Soft Blurred Dou Photo Backdrop + Warm Yellow-Orange Light Wash */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+        >
+          <img
+            src={WEALTH_DOU_FRAMES[0]}
+            alt=""
+            decoding="async"
+            className="h-[115svh] w-auto max-w-none -translate-x-[12%] scale-[1.35] object-contain opacity-20 blur-3xl saturate-[1.35] lg:h-[120vh] lg:-translate-x-[22%]"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 68% 72% at 28% 50%, rgba(255, 182, 62, 0.28) 0%, rgba(245, 118, 28, 0.16) 45%, transparent 76%)',
+            }}
+          />
+        </div>
+
         {/* Drifting Warm Yellow-Orange Ambient Orbs */}
         <div
           aria-hidden="true"
@@ -387,6 +603,33 @@ export function WealthDouStage() {
         />
 
         <div className="relative mx-auto h-[88svh] w-full max-w-[1280px] lg:h-[84vh]">
+          {/* Sacred Golden Ghost Afterimage Layers (Mobile First-Time Entrance Only) */}
+          {WEALTH_GHOST_SPECS.map((spec, idx) => (
+            <div
+              key={`wealth-ghost-${idx}`}
+              ref={(el) => {
+                ghostWrapRefs.current[idx] = el;
+              }}
+              aria-hidden="true"
+              style={{
+                left: '50%',
+                top: '74%',
+                opacity: 0,
+                zIndex: spec.z,
+                transform: 'translate3d(-50%, -50%, 0) scale(2.05)',
+                filter: `blur(${spec.blurPx}px) drop-shadow(0 0 18px ${spec.glow})`,
+              }}
+              className="pointer-events-none absolute aspect-[27/50] h-[38svh] w-auto will-change-transform sm:h-[46svh] lg:hidden"
+            >
+              <canvas
+                ref={(el) => {
+                  ghostCanvasRefs.current[idx] = el;
+                }}
+                className="h-full w-full object-contain"
+              />
+            </div>
+          ))}
+
           {/* ================= MOVING CANVAS DOU LAYER (Locked 27:50 Ratio + 6 Glowing Thin Outlines + Drag 360°) ================= */}
           <div
             ref={douLayerRef}
@@ -394,12 +637,15 @@ export function WealthDouStage() {
             onPointerMove={onDouPointerMove}
             onPointerUp={onDouPointerUp}
             onPointerCancel={onDouPointerUp}
+            onLostPointerCapture={onDouPointerUp}
+            onDragStart={(e) => e.preventDefault()}
             style={{
               left: '50%',
               top: '33%',
-              transform: 'translate3d(-50%, -50%, 0) scale(1.04)',
+              opacity: 0.22,
+              transform: 'translate3d(-50%, -50%, 0) scale(0.92)',
             }}
-            className="pointer-events-auto absolute z-20 aspect-[27/50] h-[42svh] w-auto touch-pan-y cursor-grab select-none will-change-transform active:cursor-grabbing sm:h-[48svh] lg:h-[62vh]"
+            className="pointer-events-auto absolute z-20 aspect-[27/50] h-[38svh] w-auto touch-pan-y cursor-grab select-none will-change-transform active:cursor-grabbing sm:h-[46svh] lg:h-[60vh]"
           >
             {/* Pin-specific focus halo once artifacts unlock */}
             <div
@@ -441,6 +687,29 @@ export function WealthDouStage() {
               className="relative z-10 h-full w-full drop-shadow-[0_26px_60px_rgba(224,77,31,0.34)]"
             />
 
+            {/* Breathing Sacred Glow Overlay on the Lit Red Dou Lamp Bulb */}
+            <div
+              ref={bulbGlowRef}
+              aria-hidden="true"
+              style={{ opacity: 0 }}
+              className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
+            >
+              <div
+                className="animate-lamp-glow absolute left-[53%] top-[56%] h-[18%] w-[34%] rounded-full blur-xl mix-blend-screen"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(255, 224, 150, 0.92) 0%, rgba(255, 86, 38, 0.65) 40%, rgba(224, 48, 22, 0.24) 70%, transparent 100%)',
+                }}
+              />
+              <div
+                className="animate-lamp-glow absolute left-[53%] top-[56%] h-[8%] w-[16%] rounded-full blur-md mix-blend-screen"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(255, 248, 220, 0.96) 0%, rgba(255, 138, 64, 0.68) 55%, transparent 100%)',
+                }}
+              />
+            </div>
+
             {/* 10 Interactive Hotspot Pins */}
             <div
               ref={pinsLayerRef}
@@ -477,7 +746,8 @@ export function WealthDouStage() {
           {/* ================= PHASE 1 INTRO COPY ================= */}
           <div
             ref={introRef}
-            className="absolute bottom-[5%] left-0 right-0 z-20 flex flex-col items-center text-center will-change-transform lg:bottom-auto lg:left-[50%] lg:top-[22%] lg:w-[46%] lg:items-start lg:text-left"
+            style={{ opacity: 0 }}
+            className="absolute bottom-[4%] left-0 right-0 z-20 flex flex-col items-center text-center will-change-transform lg:bottom-auto lg:left-[52%] lg:top-[24%] lg:w-[44%] lg:items-start lg:text-left"
           >
             <div
               aria-hidden="true"
@@ -503,9 +773,6 @@ export function WealthDouStage() {
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
-            <p className="mt-3 text-[0.72rem] text-[#9e8d86]">
-              左右拖曳斗燈可自由轉圈檢視每一面細節
-            </p>
           </div>
 
           {/* ================= PHASE 2 ARTIFACTS UI (2 Columns × 5 Rows, Top/Bottom Lines Only) ================= */}
@@ -519,24 +786,49 @@ export function WealthDouStage() {
               key={activeArtifact.id}
               className="grid grid-cols-12 items-center gap-3 lg:gap-6"
             >
-              <div className="relative col-span-3 flex h-16 items-center justify-center overflow-hidden sm:col-span-4 sm:h-24 lg:h-36">
+              <div className="relative col-span-4 flex h-24 items-center justify-center overflow-hidden rounded-2xl border border-[#f1c77d]/35 bg-[#0c0405]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:h-28 lg:h-40">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-1 rounded-full blur-2xl"
-                  style={{
-                    background: `radial-gradient(circle, ${activeArtifact.glowColor} 0%, transparent 72%)`,
-                  }}
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(245,195,109,0.08),transparent_72%)]"
                 />
+                {activeArtifact.id === 'lamp' && (
+                  <div
+                    aria-hidden="true"
+                    className="animate-lamp-glow pointer-events-none absolute left-1/2 top-[34%] z-20 h-[44%] w-[44%] rounded-full blur-xl mix-blend-screen"
+                    style={{
+                      background:
+                        'radial-gradient(circle, rgba(255, 240, 190, 0.9) 0%, rgba(255, 92, 42, 0.62) 48%, transparent 78%)',
+                    }}
+                  />
+                )}
                 <img
                   src={activeArtifact.image}
                   alt={activeArtifact.name}
                   referrerPolicy="no-referrer"
-                  style={{ objectPosition: activeArtifact.cropPosition }}
-                  className="relative z-10 h-full w-full -translate-y-0.5 scale-[2.2] object-cover drop-shadow-[0_10px_24px_rgba(245,130,41,0.4)] transition-transform duration-500 [mask-image:radial-gradient(circle,black_44%,transparent_72%)]"
+                  style={
+                    activeArtifact.isCutout
+                      ? activeArtifact.previewRotate
+                        ? {
+                            transform: `rotate(${activeArtifact.previewRotate}deg) scale(${activeArtifact.previewScale ?? 1})`,
+                          }
+                        : undefined
+                      : { objectPosition: activeArtifact.cropPosition }
+                  }
+                  className={
+                    activeArtifact.blendDarkBg
+                      ? 'relative z-10 max-h-[88%] max-w-[88%] rounded-xl object-contain mix-blend-lighten drop-shadow-[0_10px_22px_rgba(245,155,76,0.22)] transition-transform duration-500'
+                      : activeArtifact.isCutout
+                        ? `relative z-10 max-h-[86%] max-w-[86%] object-contain transition-transform duration-500 ${
+                            activeArtifact.id === 'lamp'
+                              ? 'drop-shadow-[0_0_24px_rgba(255,96,42,0.85)]'
+                              : 'drop-shadow-[0_10px_22px_rgba(0,0,0,0.6)]'
+                          }`
+                        : 'relative z-10 h-full w-full -translate-y-0.5 scale-[2.2] object-cover drop-shadow-[0_10px_24px_rgba(245,130,41,0.4)] transition-transform duration-500 [mask-image:radial-gradient(circle,black_44%,transparent_72%)]'
+                  }
                 />
               </div>
 
-              <div className="col-span-9 sm:col-span-8">
+              <div className="col-span-8">
                 <div className="inline-flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-[0.14em] text-[#f59b4c] lg:text-[0.7rem]">
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                   <span>亮燈守護 · 十大結構</span>

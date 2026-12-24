@@ -70,6 +70,10 @@ export const LOVE_DOU_FRAMES: string[] = [
 
 export const LOVE_DOU_FILTER = 'saturate(1.38) contrast(1.1) brightness(1.06)';
 
+export const BRAND_LOGO_SRC = '/assets/aistudio/___6b605f4c.png';
+export const GIFT_STRAW_SRC = '/assets/aistudio/____________1_8a7e9884.png';
+export const GIFT_CUP_SRC = '/assets/aistudio/DSC01287_7b895d6b.JPG';
+
 export const LAMP_ASSETS = {
   base: '/assets/aistudio/___31a59b66.png',
   brightDeity: '/assets/aistudio/_____f4209393.png',
@@ -77,6 +81,7 @@ export const LAMP_ASSETS = {
   brightFull: '/assets/aistudio/1525953964l2l9NW_37a5d912.png',
   yuelaoFull: '/assets/aistudio/1525954180lY65Br_ec5325f7.png',
   taisui: '/assets/aistudio/____4x_fd1ac1b0.png',
+  wealthLamp: '/assets/aistudio/____5c93f631.png',
 } as const;
 
 export interface ScrollKeyframe {
