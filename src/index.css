@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+:root {
+  --bg-color: #050203;
+  --surface-elevated: #110708;
+  --text-primary: #faf6f2;
+  --text-secondary: #b5a39b;
+  --accent-crimson: #9e1b18;
+  --accent-vermilion: #e04d1f;
+  --accent-orange: #f58229;
+  --accent-gold: #f1c77d;
+  --accent-rose: #eb7a88;
+}
+
+html {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  background-color: #050203;
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.text-keynote-gold {
+  background: linear-gradient(135deg, #fff5dc 0%, #f5c36d 45%, #e66a2c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-keynote-vermilion {
+  background: linear-gradient(135deg, #ffdfb8 0%, #ff853d 45%, #d42b1c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-keynote-rose {
+  background: linear-gradient(135deg, #ffe7ea 0%, #f597a3 48%, #d44d63 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-keynote-silver {
+  background: linear-gradient(180deg, #ffffff 0%, #d8c8be 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* iPhone Duo Frosted Liquid Glass Buttons & Surfaces */
+.btn-glass-primary {
+  background: linear-gradient(
+    135deg,
+    rgba(232, 82, 34, 0.88) 0%,
+    rgba(178, 30, 24, 0.92) 100%
+  );
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid rgba(255, 214, 168, 0.38);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 240, 220, 0.45),
+    0 10px 30px -6px rgba(224, 77, 31, 0.5);
+}
+
+.btn-glass-primary:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(245, 96, 44, 0.95) 0%,
+    rgba(196, 36, 28, 0.96) 100%
+  );
+  border-color: rgba(255, 228, 194, 0.62);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 245, 230, 0.6),
+    0 14px 36px -6px rgba(245, 130, 41, 0.6);
+}
+
+.btn-glass-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    0 8px 24px -6px rgba(0, 0, 0, 0.55);
+}
+
+.btn-glass-secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.36),
+    0 12px 28px -6px rgba(0, 0, 0, 0.65);
+}
+
+.surface-liquid-glass {
+  background: rgba(22, 10, 11, 0.68);
+  backdrop-filter: saturate(170%) blur(22px);
+  -webkit-backdrop-filter: saturate(170%) blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 20px 50px -15px rgba(0, 0, 0, 0.7);
+}
+
+@keyframes orb-drift-a {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(22px, -18px, 0) scale(1.04);
+  }
+  66% {
+    transform: translate3d(-16px, 14px, 0) scale(0.97);
+  }
+}
+
+@keyframes orb-drift-b {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(-26px, 16px, 0) scale(1.06);
+  }
+  75% {
+    transform: translate3d(18px, -22px, 0) scale(0.95);
+  }
+}
+
+.animate-orb-a {
+  animation: orb-drift-a 14s ease-in-out infinite;
+}
+
+.animate-orb-b {
+  animation: orb-drift-b 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-orb-a,
+  .animate-orb-b {
+    animation: none;
+  }
+}
