@@ -8,7 +8,7 @@ interface HeroSectionProps {
   onJumpCompare: () => void;
 }
 
-const SEAL_EMBLEM_SRC = '/assets/aistudio/Gemini_Generated_Image_4eb7dd6bdd1e2ced_7f544aec.jpeg';
+const SEAL_EMBLEM_SRC = '/assets/aistudio/______0a8bd344.png';
 
 export function HeroSection({ onJumpCompare }: HeroSectionProps) {
   const [sealFailed, setSealFailed] = useState(false);
@@ -46,49 +46,40 @@ export function HeroSection({ onJumpCompare }: HeroSectionProps) {
   return (
     <section
       id="section-hero"
-      className="relative z-10 flex min-h-[100svh] w-full items-start overflow-hidden px-[6%] pt-[17svh] pb-12 sm:items-center sm:pt-20 sm:pb-10"
+      className="relative z-10 flex min-h-[100svh] w-full snap-start items-start overflow-hidden px-[6%] pt-[16svh] pb-12 sm:items-center sm:pt-20 sm:pb-10"
     >
-      {/* Dramatic Diagonal Corner-Bleed Glowing "趙" Emblem (Restored Original Poster Aesthetic, Uncovered) */}
+      {/* Dramatic Glowing Transparent "趙" Emblem (Lifted Clear of Bottom-Right Netlify Watermark on Mobile) */}
       {!sealFailed && (
         <div
           ref={cornerLogoRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-[3svh] -right-[10vw] z-[2] h-[44svh] w-[44svh] select-none will-change-transform sm:-bottom-[10vh] sm:-right-[6vw] sm:h-[68vh] sm:w-[68vh] lg:-bottom-[12vh] lg:-right-[3vw] lg:h-[84vh] lg:w-[84vh]"
+          className="pointer-events-none absolute bottom-[10svh] -right-[2vw] z-[2] h-[44svh] w-[44svh] max-h-[410px] max-w-[410px] select-none will-change-transform sm:-bottom-[8vh] sm:-right-[5vw] sm:h-[68vh] sm:w-[68vh] sm:max-h-none sm:max-w-none lg:-bottom-[10vh] lg:-right-[3vw] lg:h-[84vh] lg:w-[84vh]"
         >
-          {/* Warm Amber Back Glow */}
+          {/* Seamless Closest-Side Warm Amber Back Glow (Zero Box Boundary) */}
           <div
-            className="animate-orb-a absolute inset-[8%] rounded-full opacity-55 blur-3xl"
+            className="animate-orb-a absolute inset-[-22%]"
             style={{
               background:
-                'radial-gradient(circle, rgba(245, 162, 62, 0.28) 0%, rgba(196, 72, 24, 0.12) 52%, transparent 78%)',
+                'radial-gradient(circle closest-side, rgba(245, 168, 68, 0.34) 0%, rgba(212, 92, 30, 0.16) 44%, rgba(160, 46, 18, 0.05) 72%, rgba(5, 2, 3, 0) 100%)',
             }}
           />
 
-          {/* Full Unclipped Emblem Blended Into Dark Obsidian */}
+          {/* Full Transparent Cutout Emblem — Natural Golden Glow Preserved */}
           <img
             src={SEAL_EMBLEM_SRC}
             alt="台中廣天宮 五路財神趙公明 聖徽"
             referrerPolicy="no-referrer"
             fetchPriority="high"
             onError={() => setSealFailed(true)}
-            className="relative z-10 h-full w-full object-contain mix-blend-screen opacity-95"
-          />
-
-          {/* Soft Outer-Edge Black Gradient Blend Only (Keeps Emblem Bright & Clear) */}
-          <div
-            className="absolute inset-0 z-20"
-            style={{
-              background:
-                'radial-gradient(circle at 46% 45%, transparent 44%, rgba(5, 2, 3, 0.42) 70%, #050203 94%)',
-            }}
+            className="relative z-10 h-full w-full object-contain opacity-95"
           />
         </div>
       )}
 
-      {/* Soft Section-Bottom Black Fade For Corner-Bleed Logo */}
+      {/* Soft Section-Bottom Black Fade (Kept Subtle on Mobile So Emblem Stays Bright) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-24 bg-gradient-to-t from-[#050203] via-[#050203]/58 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-14 bg-gradient-to-t from-[#050203] via-[#050203]/45 to-transparent sm:h-24"
       />
 
       {/* Subtle Editorial Gradient Hairline */}

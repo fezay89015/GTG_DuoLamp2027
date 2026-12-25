@@ -99,7 +99,7 @@ export function ThreeLampsStage() {
     <section
       id="section-lamps"
       ref={sectionRef}
-      className="relative z-10 flex min-h-0 flex-col justify-start overflow-hidden border-b border-white/[0.08] px-[3%] pt-[68px] pb-12 sm:min-h-[100svh] sm:justify-center sm:px-[5%] sm:pt-[72px] sm:pb-10"
+      className="relative z-10 flex min-h-0 snap-start flex-col justify-start overflow-hidden border-b border-white/[0.08] px-[3%] pt-[68px] pb-12 sm:min-h-[100svh] sm:justify-center sm:px-[5%] sm:pt-[72px] sm:pb-10"
     >
       <span id="section-taisui" className="sr-only" aria-hidden="true" />
 
@@ -124,7 +124,7 @@ export function ThreeLampsStage() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 72% 58% at 50% 54%, rgba(184, 32, 26, 0.2) 0%, rgba(224, 77, 31, 0.09) 42%, transparent 74%)',
+            'radial-gradient(ellipse closest-side at 50% 54%, rgba(184, 32, 26, 0.22) 0%, rgba(224, 77, 31, 0.1) 46%, rgba(5, 2, 3, 0) 100%)',
         }}
       />
 
@@ -162,10 +162,10 @@ export function ThreeLampsStage() {
               <div className="relative -mt-0.5 flex items-center justify-center">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-[-24%] rounded-full blur-2xl"
+                  className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[195%] -translate-x-1/2 -translate-y-1/2"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(255, 192, 86, 0.4) 0%, rgba(212, 54, 28, 0.16) 56%, transparent 78%)',
+                      'radial-gradient(circle closest-side, rgba(255, 192, 86, 0.36) 0%, rgba(212, 54, 28, 0.16) 44%, rgba(212, 54, 28, 0.04) 74%, rgba(5, 2, 3, 0) 100%)',
                   }}
                 />
                 <img
@@ -177,23 +177,22 @@ export function ThreeLampsStage() {
               </div>
             </div>
 
-            {/* Compact label + CTA neatly anchored beside/under the hanging lamp */}
+            {/* Compact label + primary 安奉-colored CTA neatly anchored under the hanging lamp */}
             <div
               style={{ opacity: labelOpacity }}
-              className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#f5c36d]/30 bg-[#120605]/80 px-2.5 py-0.5 backdrop-blur-md sm:gap-2 sm:px-3 sm:py-1"
+              className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#f5c36d]/30 bg-[#120605]/80 py-0.5 pl-2.5 pr-1 backdrop-blur-md sm:gap-2 sm:py-1 sm:pl-3 sm:pr-1"
             >
               <span className="text-[0.68rem] font-bold tracking-wide text-keynote-gold sm:text-xs">
                 {wealthLamp.name}
               </span>
-              <span aria-hidden="true" className="h-2.5 w-px bg-[#f5c36d]/30" />
               <a
                 href={GTG_LAMP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-0.5 text-[0.64rem] font-semibold text-[#ffe5bf] transition-colors hover:text-white sm:text-[0.7rem]"
+                className="btn-glass-primary inline-flex items-center gap-0.5 rounded-full px-2.5 py-0.5 text-[0.64rem] font-semibold text-white transition-all active:scale-[0.98] sm:px-3 sm:py-1 sm:text-[0.7rem]"
               >
                 <span>點亮</span>
-                <ArrowUpRight className="h-2.5 w-2.5 text-[#f5c36d] sm:h-3 sm:w-3" aria-hidden="true" />
+                <ArrowUpRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -212,7 +211,7 @@ export function ThreeLampsStage() {
                   className="absolute inset-0 rounded-[50%]"
                   style={{
                     background:
-                      'radial-gradient(ellipse 50% 50% at 50% 50%, rgba(245, 195, 109, 0.22) 0%, rgba(196, 128, 58, 0.1) 46%, rgba(120, 48, 22, 0.03) 68%, transparent 78%)',
+                      'radial-gradient(ellipse closest-side at 50% 50%, rgba(245, 195, 109, 0.22) 0%, rgba(196, 128, 58, 0.1) 48%, rgba(120, 48, 22, 0.03) 76%, rgba(5, 2, 3, 0) 100%)',
                   }}
                 />
                 {/* Outer ultra-fine hairline elliptical ring */}
@@ -234,17 +233,13 @@ export function ThreeLampsStage() {
                 >
                   <div
                     aria-hidden="true"
-                    style={{ opacity: deityEnter }}
-                    className="pointer-events-none absolute inset-[-10%] rounded-full blur-2xl"
-                  >
-                    <div
-                      className="h-full w-full rounded-full"
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(255, 224, 150, 0.38) 0%, rgba(245, 130, 41, 0.12) 55%, transparent 78%)',
-                      }}
-                    />
-                  </div>
+                    style={{
+                      opacity: deityEnter,
+                      background:
+                        'radial-gradient(circle closest-side, rgba(255, 224, 150, 0.36) 0%, rgba(245, 130, 41, 0.15) 42%, rgba(245, 130, 41, 0.04) 72%, rgba(5, 2, 3, 0) 100%)',
+                    }}
+                    className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
+                  />
                   <div className="relative flex aspect-[947/720] h-[94%] max-w-full items-center justify-center">
                     <img
                       src={LAMP_ASSETS.base}
@@ -276,17 +271,13 @@ export function ThreeLampsStage() {
                 >
                   <div
                     aria-hidden="true"
-                    style={{ opacity: centerOpacity }}
-                    className="pointer-events-none absolute inset-[-12%] rounded-full blur-3xl"
-                  >
-                    <div
-                      className="h-full w-full rounded-full"
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(245, 130, 41, 0.42) 0%, rgba(184, 32, 26, 0.22) 55%, transparent 78%)',
-                      }}
-                    />
-                  </div>
+                    style={{
+                      opacity: centerOpacity,
+                      background:
+                        'radial-gradient(circle closest-side, rgba(245, 130, 41, 0.38) 0%, rgba(184, 32, 26, 0.2) 44%, rgba(184, 32, 26, 0.05) 74%, rgba(5, 2, 3, 0) 100%)',
+                    }}
+                    className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[155%] -translate-x-1/2 -translate-y-1/2"
+                  />
                   <img
                     src={LAMP_ASSETS.taisui}
                     alt="廣天宮 安奉太歲燈 實體牌位"
@@ -305,17 +296,13 @@ export function ThreeLampsStage() {
                 >
                   <div
                     aria-hidden="true"
-                    style={{ opacity: deityEnter }}
-                    className="pointer-events-none absolute inset-[-10%] rounded-full blur-2xl"
-                  >
-                    <div
-                      className="h-full w-full rounded-full"
-                      style={{
-                        background:
-                          'radial-gradient(circle, rgba(255, 198, 212, 0.38) 0%, rgba(235, 122, 136, 0.12) 55%, transparent 78%)',
-                      }}
-                    />
-                  </div>
+                    style={{
+                      opacity: deityEnter,
+                      background:
+                        'radial-gradient(circle closest-side, rgba(255, 198, 212, 0.36) 0%, rgba(235, 122, 136, 0.15) 42%, rgba(235, 122, 136, 0.04) 72%, rgba(5, 2, 3, 0) 100%)',
+                    }}
+                    className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
+                  />
                   <div className="relative flex aspect-[947/720] h-[94%] max-w-full items-center justify-center">
                     <img
                       src={LAMP_ASSETS.base}
@@ -338,7 +325,7 @@ export function ThreeLampsStage() {
               </div>
             </div>
 
-            {/* Row 2: Synchronized Titles, Descriptions & CTAs */}
+            {/* Row 2: Synchronized Titles, Descriptions & CTAs (All Sharing Identical 安奉 Primary Color) */}
             <div
               style={{ opacity: labelOpacity }}
               className="relative z-20 mt-4 grid grid-cols-3 items-stretch gap-1.5 text-center sm:mt-6 sm:gap-4 md:mt-7 md:gap-8 lg:gap-12"
@@ -354,11 +341,11 @@ export function ThreeLampsStage() {
                   href={GTG_LAMP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-glass-secondary mt-2.5 inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 rounded-full border-[#f5b062]/45 px-2.5 py-1.5 text-[0.66rem] font-semibold text-[#ffe5bf] transition-all active:scale-[0.98] sm:gap-1 sm:px-4 sm:py-2 sm:text-xs md:mt-auto"
+                  className="btn-glass-primary mt-2.5 inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 text-[0.68rem] font-semibold text-white transition-all active:scale-[0.98] sm:gap-1 sm:px-5 sm:py-2 sm:text-xs md:mt-auto"
                 >
                   <span className="sm:hidden">點亮</span>
                   <span className="hidden sm:inline">點亮光明燈</span>
-                  <ArrowUpRight className="h-3 w-3 text-[#f5b062] md:h-3.5 md:w-3.5" aria-hidden="true" />
+                  <ArrowUpRight className="h-3 w-3 md:h-3.5 md:w-3.5" aria-hidden="true" />
                 </a>
               </article>
 
@@ -393,11 +380,11 @@ export function ThreeLampsStage() {
                   href={GTG_LAMP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-glass-secondary mt-2.5 inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 rounded-full border-[#f29eb0]/45 px-2.5 py-1.5 text-[0.66rem] font-semibold text-[#ffe0e8] transition-all active:scale-[0.98] sm:gap-1 sm:px-4 sm:py-2 sm:text-xs md:mt-auto"
+                  className="btn-glass-primary mt-2.5 inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 text-[0.68rem] font-semibold text-white transition-all active:scale-[0.98] sm:gap-1 sm:px-5 sm:py-2 sm:text-xs md:mt-auto"
                 >
                   <span className="sm:hidden">點亮</span>
                   <span className="hidden sm:inline">點亮月老燈</span>
-                  <ArrowUpRight className="h-3 w-3 text-[#f29eb0] md:h-3.5 md:w-3.5" aria-hidden="true" />
+                  <ArrowUpRight className="h-3 w-3 md:h-3.5 md:w-3.5" aria-hidden="true" />
                 </a>
               </article>
             </div>

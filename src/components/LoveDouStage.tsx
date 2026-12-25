@@ -410,7 +410,7 @@ export function LoveDouStage() {
     <section
       id="section-love"
       ref={sectionRef}
-      className="relative z-10 flex min-h-[88svh] items-center overflow-hidden border-b border-white/[0.08] px-[6%] pt-16 pb-10 md:min-h-[100svh] md:py-24"
+      className="relative z-10 flex min-h-[88svh] snap-start items-center overflow-hidden border-b border-white/[0.08] px-[6%] pt-16 pb-10 md:min-h-[100svh] md:py-24"
     >
       {/* Soft Blurred Dou Photo Backdrop + Rose Pink Light Wash */}
       <div
@@ -422,32 +422,32 @@ export function LoveDouStage() {
           alt=""
           loading="lazy"
           decoding="async"
-          className="h-[115svh] w-auto max-w-none translate-x-[12%] scale-[1.35] object-contain opacity-20 blur-3xl saturate-[1.38] contrast-[1.1] brightness-[1.06] lg:h-[120vh] lg:translate-x-[22%]"
+          className="h-[115svh] w-auto max-w-none translate-x-[12%] scale-[1.35] object-contain opacity-20 blur-3xl saturate-[1.38] contrast-[1.1] brightness-[1.06] [mask-image:radial-gradient(ellipse_closest-side,black_36%,rgba(0,0,0,0)_100%)] lg:h-[120vh] lg:translate-x-[22%]"
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 68% 72% at 72% 50%, rgba(255, 148, 180, 0.28) 0%, rgba(235, 102, 134, 0.16) 45%, transparent 76%)',
+              'radial-gradient(ellipse closest-side at 72% 50%, rgba(255, 148, 180, 0.26) 0%, rgba(235, 102, 134, 0.14) 48%, rgba(5, 2, 3, 0) 100%)',
           }}
         />
       </div>
 
-      {/* Drifting Rose-Amber Ambient Orbs */}
+      {/* Drifting Rose-Amber Ambient Orbs (Seamless Zero-Alpha Edge, Zero Box Boundary) */}
       <div
         aria-hidden="true"
-        className="animate-orb-a pointer-events-none absolute right-[8%] top-[14%] h-[42svh] w-[42svh] rounded-full opacity-60 blur-3xl lg:h-[48vh] lg:w-[48vh]"
+        className="animate-orb-a pointer-events-none absolute right-[2%] top-[8%] h-[58svh] w-[58svh] opacity-70 lg:h-[66vh] lg:w-[66vh]"
         style={{
           background:
-            'radial-gradient(circle, rgba(235, 122, 136, 0.24) 0%, rgba(168, 28, 48, 0.12) 52%, transparent 78%)',
+            'radial-gradient(circle closest-side, rgba(235, 122, 136, 0.24) 0%, rgba(168, 28, 48, 0.11) 46%, rgba(168, 28, 48, 0.03) 74%, rgba(5, 2, 3, 0) 100%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="animate-orb-b pointer-events-none absolute right-[24%] bottom-[14%] h-[30svh] w-[30svh] rounded-full opacity-40 blur-3xl lg:h-[34vh] lg:w-[34vh]"
+        className="animate-orb-b pointer-events-none absolute right-[16%] bottom-[8%] h-[42svh] w-[42svh] opacity-55 lg:h-[48vh] lg:w-[48vh]"
         style={{
           background:
-            'radial-gradient(circle, rgba(241, 199, 125, 0.16) 0%, transparent 74%)',
+            'radial-gradient(circle closest-side, rgba(241, 199, 125, 0.16) 0%, rgba(241, 199, 125, 0.05) 54%, rgba(5, 2, 3, 0) 100%)',
         }}
       />
 
@@ -572,17 +572,17 @@ export function LoveDouStage() {
                     className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
                   >
                     <div
-                      className="animate-lamp-glow absolute left-[48%] top-[55%] h-[18%] w-[34%] rounded-full blur-xl mix-blend-screen"
+                      className="animate-lamp-glow absolute left-[48%] top-[55%] aspect-square w-[68%]"
                       style={{
                         background:
-                          'radial-gradient(circle, rgba(255, 224, 150, 0.92) 0%, rgba(255, 86, 48, 0.68) 40%, rgba(224, 48, 42, 0.24) 70%, transparent 100%)',
+                          'radial-gradient(circle closest-side, rgba(255, 224, 150, 0.88) 0%, rgba(255, 86, 48, 0.56) 36%, rgba(224, 48, 42, 0.18) 66%, rgba(224, 48, 42, 0) 100%)',
                       }}
                     />
                     <div
-                      className="animate-lamp-glow absolute left-[48%] top-[55%] h-[8%] w-[16%] rounded-full blur-md mix-blend-screen"
+                      className="animate-lamp-glow absolute left-[48%] top-[55%] aspect-square w-[32%]"
                       style={{
                         background:
-                          'radial-gradient(circle, rgba(255, 248, 220, 0.96) 0%, rgba(255, 138, 72, 0.68) 55%, transparent 100%)',
+                          'radial-gradient(circle closest-side, rgba(255, 248, 220, 0.94) 0%, rgba(255, 138, 72, 0.52) 48%, rgba(255, 138, 72, 0) 100%)',
                       }}
                     />
                   </div>

@@ -23,6 +23,7 @@ export default function App() {
     (targetY: number, duration = 740) => {
       cancelAnimationFrame(glideRafRef.current);
       if (reducedMotion) {
+        document.documentElement.classList.remove('is-gliding');
         window.scrollTo({ top: targetY, behavior: 'auto' });
         return;
       }
@@ -31,6 +32,7 @@ export default function App() {
       if (Math.abs(dist) < 4) return;
 
       glideActiveRef.current = true;
+      document.documentElement.classList.add('is-gliding');
       const startTime = performance.now();
       const step = (now: number) => {
         const t = Math.min(1, (now - startTime) / duration);
@@ -43,7 +45,8 @@ export default function App() {
         } else {
           window.setTimeout(() => {
             glideActiveRef.current = false;
-          }, 80);
+            document.documentElement.classList.remove('is-gliding');
+          }, 90);
         }
       };
       glideRafRef.current = requestAnimationFrame(step);
@@ -196,6 +199,7 @@ export default function App() {
     return () => {
       window.removeEventListener('wheel', onWheel);
       cancelAnimationFrame(glideRafRef.current);
+      document.documentElement.classList.remove('is-gliding');
     };
   }, [getChapterStops, getGlideDuration, reducedMotion, smoothScrollTo]);
 

@@ -559,9 +559,10 @@ export function WealthDouStage() {
     <section
       id="section-wealth"
       ref={trackRef}
-      className="relative z-10 h-[175svh] border-b border-white/[0.08] lg:h-[195vh]"
+      className="relative z-10 h-[175svh] snap-start border-b border-white/[0.08] lg:h-[195vh]"
     >
       <span id="section-artifacts" className="sr-only" aria-hidden="true" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px snap-end" />
 
       <div className="sticky top-0 flex h-[100svh] w-full items-center overflow-hidden px-[5%] pt-12 lg:px-[6%] lg:pt-10">
         {/* Soft Blurred Dou Photo Backdrop + Warm Yellow-Orange Light Wash */}
@@ -573,32 +574,32 @@ export function WealthDouStage() {
             src={WEALTH_DOU_FRAMES[0]}
             alt=""
             decoding="async"
-            className="h-[115svh] w-auto max-w-none -translate-x-[12%] scale-[1.35] object-contain opacity-20 blur-3xl saturate-[1.35] lg:h-[120vh] lg:-translate-x-[22%]"
+            className="h-[115svh] w-auto max-w-none -translate-x-[12%] scale-[1.35] object-contain opacity-20 blur-3xl saturate-[1.35] [mask-image:radial-gradient(ellipse_closest-side,black_36%,rgba(0,0,0,0)_100%)] lg:h-[120vh] lg:-translate-x-[22%]"
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 68% 72% at 28% 50%, rgba(255, 182, 62, 0.28) 0%, rgba(245, 118, 28, 0.16) 45%, transparent 76%)',
+                'radial-gradient(ellipse closest-side at 28% 50%, rgba(255, 182, 62, 0.26) 0%, rgba(245, 118, 28, 0.14) 48%, rgba(5, 2, 3, 0) 100%)',
             }}
           />
         </div>
 
-        {/* Drifting Warm Yellow-Orange Ambient Orbs */}
+        {/* Drifting Warm Yellow-Orange Ambient Orbs (Seamless Zero-Alpha Edge, Zero Box Boundary) */}
         <div
           aria-hidden="true"
-          className="animate-orb-a pointer-events-none absolute left-[12%] top-[20%] h-[40svh] w-[40svh] rounded-full opacity-55 blur-3xl lg:h-[46vh] lg:w-[46vh]"
+          className="animate-orb-a pointer-events-none absolute left-[4%] top-[12%] h-[58svh] w-[58svh] opacity-65 lg:h-[66vh] lg:w-[66vh]"
           style={{
             background:
-              'radial-gradient(circle, rgba(245, 152, 56, 0.22) 0%, rgba(184, 52, 22, 0.12) 55%, transparent 78%)',
+              'radial-gradient(circle closest-side, rgba(245, 152, 56, 0.22) 0%, rgba(184, 52, 22, 0.1) 46%, rgba(184, 52, 22, 0.03) 74%, rgba(5, 2, 3, 0) 100%)',
           }}
         />
         <div
           aria-hidden="true"
-          className="animate-orb-b pointer-events-none absolute right-[16%] bottom-[16%] h-[30svh] w-[30svh] rounded-full opacity-45 blur-3xl lg:h-[36vh] lg:w-[36vh]"
+          className="animate-orb-b pointer-events-none absolute right-[8%] bottom-[8%] h-[42svh] w-[42svh] opacity-55 lg:h-[48vh] lg:w-[48vh]"
           style={{
             background:
-              'radial-gradient(circle, rgba(241, 199, 125, 0.18) 0%, transparent 74%)',
+              'radial-gradient(circle closest-side, rgba(241, 199, 125, 0.16) 0%, rgba(241, 199, 125, 0.05) 54%, rgba(5, 2, 3, 0) 100%)',
           }}
         />
 
@@ -647,13 +648,13 @@ export function WealthDouStage() {
             }}
             className="pointer-events-auto absolute z-20 aspect-[27/50] h-[38svh] w-auto touch-pan-y cursor-grab select-none will-change-transform active:cursor-grabbing sm:h-[46svh] lg:h-[60vh]"
           >
-            {/* Pin-specific focus halo once artifacts unlock */}
+            {/* Pin-specific focus halo once artifacts unlock (zero box boundary) */}
             <div
               ref={pinHaloRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[-10%] rounded-full opacity-0 blur-3xl transition-opacity duration-500"
+              className="pointer-events-none absolute inset-[-38%] opacity-0 transition-opacity duration-500"
               style={{
-                background: `radial-gradient(circle at ${activeArtifact.pinLeft} ${activeArtifact.pinTop}, ${activeArtifact.glowColor} 0%, rgba(245,130,41,0.12) 34%, transparent 66%)`,
+                background: `radial-gradient(circle closest-side at ${activeArtifact.pinLeft} ${activeArtifact.pinTop}, ${activeArtifact.glowColor} 0%, rgba(245,130,41,0.12) 32%, rgba(5,2,3,0) 72%)`,
               }}
             />
 
@@ -695,17 +696,17 @@ export function WealthDouStage() {
               className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
             >
               <div
-                className="animate-lamp-glow absolute left-[53%] top-[56%] h-[18%] w-[34%] rounded-full blur-xl mix-blend-screen"
+                className="animate-lamp-glow absolute left-[53%] top-[56%] aspect-square w-[68%]"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(255, 224, 150, 0.92) 0%, rgba(255, 86, 38, 0.65) 40%, rgba(224, 48, 22, 0.24) 70%, transparent 100%)',
+                    'radial-gradient(circle closest-side, rgba(255, 224, 150, 0.88) 0%, rgba(255, 86, 38, 0.56) 36%, rgba(224, 48, 22, 0.18) 66%, rgba(224, 48, 22, 0) 100%)',
                 }}
               />
               <div
-                className="animate-lamp-glow absolute left-[53%] top-[56%] h-[8%] w-[16%] rounded-full blur-md mix-blend-screen"
+                className="animate-lamp-glow absolute left-[53%] top-[56%] aspect-square w-[32%]"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(255, 248, 220, 0.96) 0%, rgba(255, 138, 64, 0.68) 55%, transparent 100%)',
+                    'radial-gradient(circle closest-side, rgba(255, 248, 220, 0.94) 0%, rgba(255, 138, 64, 0.52) 48%, rgba(255, 138, 64, 0) 100%)',
                 }}
               />
             </div>
@@ -786,44 +787,49 @@ export function WealthDouStage() {
               key={activeArtifact.id}
               className="grid grid-cols-12 items-center gap-3 lg:gap-6"
             >
-              <div className="relative col-span-4 flex h-24 items-center justify-center overflow-hidden rounded-2xl border border-[#f1c77d]/35 bg-[#0c0405]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:h-28 lg:h-40">
+              <div className="isolate relative col-span-4 flex h-24 items-center justify-center overflow-hidden rounded-2xl border border-[#f1c77d]/35 bg-[#0c0405]/85 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] [clip-path:inset(0_round_1rem)] [transform:translateZ(0)] sm:h-28 lg:h-40">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(245,195,109,0.08),transparent_72%)]"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(circle closest-side at 50% 50%, rgba(245, 195, 109, 0.1), rgba(12, 4, 5, 0) 100%)',
+                  }}
                 />
                 {activeArtifact.id === 'lamp' && (
                   <div
                     aria-hidden="true"
-                    className="animate-lamp-glow pointer-events-none absolute left-1/2 top-[34%] z-20 h-[44%] w-[44%] rounded-full blur-xl mix-blend-screen"
+                    className="animate-lamp-glow pointer-events-none absolute left-1/2 top-[34%] z-20 aspect-square w-[58%]"
                     style={{
                       background:
-                        'radial-gradient(circle, rgba(255, 240, 190, 0.9) 0%, rgba(255, 92, 42, 0.62) 48%, transparent 78%)',
+                        'radial-gradient(circle closest-side, rgba(255, 240, 190, 0.85) 0%, rgba(255, 92, 42, 0.48) 44%, rgba(255, 92, 42, 0) 100%)',
                     }}
                   />
                 )}
                 <img
+                  key={activeArtifact.id}
                   src={activeArtifact.image}
                   alt={activeArtifact.name}
                   referrerPolicy="no-referrer"
                   style={
                     activeArtifact.isCutout
-                      ? activeArtifact.previewRotate
+                      ? activeArtifact.previewRotate || activeArtifact.previewScale
                         ? {
-                            transform: `rotate(${activeArtifact.previewRotate}deg) scale(${activeArtifact.previewScale ?? 1})`,
+                            transform: `rotate(${activeArtifact.previewRotate ?? 0}deg) scale(${activeArtifact.previewScale ?? 1})`,
                           }
                         : undefined
                       : { objectPosition: activeArtifact.cropPosition }
                   }
                   className={
                     activeArtifact.blendDarkBg
-                      ? 'relative z-10 max-h-[88%] max-w-[88%] rounded-xl object-contain mix-blend-lighten drop-shadow-[0_10px_22px_rgba(245,155,76,0.22)] transition-transform duration-500'
+                      ? 'relative z-10 h-auto w-auto max-h-[88%] max-w-[88%] shrink-0 rounded-xl object-contain mix-blend-lighten drop-shadow-[0_8px_18px_rgba(245,155,76,0.2)]'
                       : activeArtifact.isCutout
-                        ? `relative z-10 max-h-[86%] max-w-[86%] object-contain transition-transform duration-500 ${
+                        ? `relative z-10 h-auto w-auto max-h-[88%] max-w-[88%] shrink-0 object-contain ${
                             activeArtifact.id === 'lamp'
-                              ? 'drop-shadow-[0_0_24px_rgba(255,96,42,0.85)]'
-                              : 'drop-shadow-[0_10px_22px_rgba(0,0,0,0.6)]'
+                              ? 'drop-shadow-[0_0_18px_rgba(255,96,42,0.75)]'
+                              : 'drop-shadow-[0_8px_16px_rgba(0,0,0,0.55)]'
                           }`
-                        : 'relative z-10 h-full w-full -translate-y-0.5 scale-[2.2] object-cover drop-shadow-[0_10px_24px_rgba(245,130,41,0.4)] transition-transform duration-500 [mask-image:radial-gradient(circle,black_44%,transparent_72%)]'
+                        : 'relative z-10 h-full w-full -translate-y-0.5 scale-[2.2] object-cover drop-shadow-[0_10px_24px_rgba(245,130,41,0.4)] [mask-image:radial-gradient(circle,black_44%,transparent_72%)]'
                   }
                 />
               </div>

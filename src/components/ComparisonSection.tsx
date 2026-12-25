@@ -1,5 +1,5 @@
-import { ArrowUpRight, Gift, LayoutGrid, ShoppingBag } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ArrowUp, ArrowUpRight, Gift, LayoutGrid, ShoppingBag } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import {
   GIFT_CUP_SRC,
   GIFT_STRAW_SRC,
@@ -81,6 +81,18 @@ const BUNDLE_OPTIONS: Array<{
 
 export function ComparisonSection() {
   const [selectedBundle, setSelectedBundle] = useState<BundleFilter>('all');
+  const planSelectorRef = useRef<HTMLDivElement | null>(null);
+
+  const handleScrollToPlans = () => {
+    const el = planSelectorRef.current;
+    if (!el) return;
+    const headerOffset = 68;
+    const targetTop = Math.max(
+      0,
+      Math.round(el.getBoundingClientRect().top + window.scrollY - headerOffset)
+    );
+    window.scrollTo({ top: targetTop, behavior: 'smooth' });
+  };
 
   const visibleProducts = useMemo(() => {
     const found = BUNDLE_OPTIONS.find((opt) => opt.key === selectedBundle);
@@ -114,9 +126,10 @@ export function ComparisonSection() {
 
       {/* Full-Label Visual Thumbnail Switcher Buttons (Never Omits 「燈」) */}
       <div
+        ref={planSelectorRef}
         role="group"
         aria-label="年度套組縮圖篩選"
-        className="mt-6 grid grid-cols-2 gap-2 border-y border-white/[0.1] py-4 sm:grid-cols-3 lg:grid-cols-6 sm:gap-2.5 md:mt-10 md:py-5"
+        className="mt-6 grid scroll-mt-[68px] grid-cols-2 gap-2 border-y border-white/[0.1] py-4 sm:grid-cols-3 lg:grid-cols-6 sm:gap-2.5 md:mt-10 md:py-5"
       >
         {BUNDLE_OPTIONS.map((bundle) => {
           const active = selectedBundle === bundle.key;
@@ -332,6 +345,17 @@ export function ComparisonSection() {
             </div>
           </div>
         )}
+        {/* Back-to-Plan-Selector Button */}
+        <div className="mt-8 flex justify-center md:mt-10">
+          <button
+            type="button"
+            onClick={handleScrollToPlans}
+            className="btn-glass-secondary inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-semibold text-[#faf6f2] transition-all hover:border-[#f5c36d]/55 hover:text-[#fff5df] active:scale-[0.97] sm:text-sm"
+          >
+            <ArrowUp className="h-3.5 w-3.5 text-[#f5c36d]" aria-hidden="true" />
+            <span>回到選擇方案</span>
+          </button>
+        </div>
       </div>
     </section>
   );

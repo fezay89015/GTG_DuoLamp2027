@@ -19,10 +19,10 @@ export function BlessingVisual({ id, className = 'h-48' }: BlessingVisualProps) 
       <div className={`relative flex items-center justify-center ${className}`}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
           style={{
             background:
-              'radial-gradient(circle, rgba(245,130,41,0.34) 0%, rgba(184,32,26,0.12) 55%, transparent 75%)',
+              'radial-gradient(circle closest-side, rgba(245,130,41,0.34) 0%, rgba(184,32,26,0.14) 44%, rgba(184,32,26,0.03) 72%, rgba(5,2,3,0) 100%)',
           }}
         />
         <img
@@ -42,10 +42,10 @@ export function BlessingVisual({ id, className = 'h-48' }: BlessingVisualProps) 
         <div className={`relative flex items-center justify-center ${className}`}>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-full blur-2xl"
+            className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
             style={{
               background:
-                'radial-gradient(circle, rgba(235,122,136,0.34) 0%, rgba(184,32,26,0.12) 55%, transparent 75%)',
+                'radial-gradient(circle closest-side, rgba(235,122,136,0.34) 0%, rgba(184,32,26,0.14) 44%, rgba(184,32,26,0.03) 72%, rgba(5,2,3,0) 100%)',
             }}
           />
           <img
@@ -63,10 +63,10 @@ export function BlessingVisual({ id, className = 'h-48' }: BlessingVisualProps) 
       <div className={`relative flex items-center justify-center ${className}`}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
           style={{
             background:
-              'radial-gradient(circle, rgba(235,122,136,0.3) 0%, rgba(184,32,26,0.1) 55%, transparent 75%)',
+              'radial-gradient(circle closest-side, rgba(235,122,136,0.3) 0%, rgba(184,32,26,0.12) 44%, rgba(184,32,26,0.03) 72%, rgba(5,2,3,0) 100%)',
           }}
         />
         <svg viewBox="0 0 180 220" className="relative z-10 h-full w-auto" aria-label="姻緣斗 意象光雕">
@@ -120,10 +120,10 @@ export function BlessingVisual({ id, className = 'h-48' }: BlessingVisualProps) 
       <div className={`relative flex items-center justify-center ${className}`}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
           style={{
             background:
-              'radial-gradient(circle, rgba(245,176,98,0.3) 0%, rgba(224,77,31,0.08) 55%, transparent 75%)',
+              'radial-gradient(circle closest-side, rgba(245,176,98,0.3) 0%, rgba(224,77,31,0.11) 44%, rgba(224,77,31,0.03) 72%, rgba(5,2,3,0) 100%)',
           }}
         />
         <img
@@ -142,10 +142,10 @@ export function BlessingVisual({ id, className = 'h-48' }: BlessingVisualProps) 
       <div className={`relative flex items-center justify-center ${className}`}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
           style={{
             background:
-              'radial-gradient(circle, rgba(232,184,109,0.28) 0%, rgba(184,32,26,0.14) 55%, transparent 75%)',
+              'radial-gradient(circle closest-side, rgba(232,184,109,0.28) 0%, rgba(184,32,26,0.14) 44%, rgba(184,32,26,0.03) 72%, rgba(5,2,3,0) 100%)',
           }}
         />
         <img
@@ -164,10 +164,10 @@ export function BlessingVisual({ id, className = 'h-48' }: BlessingVisualProps) 
       <div className={`relative flex items-center justify-center ${className}`}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
           style={{
             background:
-              'radial-gradient(circle, rgba(242,158,176,0.3) 0%, rgba(184,32,26,0.08) 55%, transparent 75%)',
+              'radial-gradient(circle closest-side, rgba(242,158,176,0.3) 0%, rgba(184,32,26,0.11) 44%, rgba(184,32,26,0.03) 72%, rgba(5,2,3,0) 100%)',
           }}
         />
         <img
@@ -186,10 +186,10 @@ export function BlessingVisual({ id, className = 'h-48' }: BlessingVisualProps) 
       <div className={`relative flex items-center justify-center ${className}`}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-full blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
           style={{
             background:
-              'radial-gradient(circle, rgba(245,155,76,0.34) 0%, rgba(184,32,26,0.16) 55%, transparent 75%)',
+              'radial-gradient(circle closest-side, rgba(245,155,76,0.34) 0%, rgba(184,32,26,0.15) 44%, rgba(184,32,26,0.03) 72%, rgba(5,2,3,0) 100%)',
           }}
         />
         <img
@@ -207,10 +207,10 @@ export function BlessingVisual({ id, className = 'h-48' }: BlessingVisualProps) 
     <div className={`relative flex items-center justify-center ${className}`}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full blur-2xl"
+        className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[145%] -translate-x-1/2 -translate-y-1/2"
         style={{
           background:
-            'radial-gradient(circle, rgba(245,176,98,0.28) 0%, rgba(224,77,31,0.06) 55%, transparent 75%)',
+            'radial-gradient(circle closest-side, rgba(245,176,98,0.28) 0%, rgba(224,77,31,0.1) 44%, rgba(224,77,31,0.03) 72%, rgba(5,2,3,0) 100%)',
         }}
       />
       <svg viewBox="0 0 180 220" className="relative z-10 h-full w-auto" aria-label="光明燈 意象光雕">
