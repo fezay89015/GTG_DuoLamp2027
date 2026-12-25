@@ -18,12 +18,10 @@ html {
   font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: clip;
-  scroll-snap-type: y proximity;
-}
-
-html.is-gliding {
-  scroll-snap-type: none;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -31,7 +29,25 @@ body {
   margin: 0;
   background-color: #050203;
   color: var(--text-primary);
-  min-height: 100vh;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+.snap-scroll-container {
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.snap-scroll-container.snap-disabled {
+  scroll-snap-type: none;
 }
 
 .font-mono-tabular {

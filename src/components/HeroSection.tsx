@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { GTG_LAMP_URL } from '../config/scrollytelling';
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion';
+import { getScrollTop } from '../utils/scrollContainer';
 import { startStagedPreload } from '../utils/stagedPreloader';
 
 interface HeroSectionProps {
@@ -28,7 +29,7 @@ export function HeroSection({ onJumpCompare }: HeroSectionProps) {
     let currentNorm = 0;
 
     const tick = () => {
-      const targetNorm = Math.min(1.15, window.scrollY / Math.max(1, window.innerHeight));
+      const targetNorm = Math.min(1.15, getScrollTop() / Math.max(1, window.innerHeight));
       currentNorm += (targetNorm - currentNorm) * 0.08;
       if (lineARef.current) {
         lineARef.current.style.transform = `translate3d(${currentNorm * -52}px, 0, 0)`;
@@ -46,7 +47,7 @@ export function HeroSection({ onJumpCompare }: HeroSectionProps) {
   return (
     <section
       id="section-hero"
-      className="relative z-10 flex min-h-[100svh] w-full snap-start items-start overflow-hidden px-[6%] pt-[16svh] pb-12 sm:items-center sm:pt-20 sm:pb-10"
+      className="relative z-10 flex h-[100dvh] w-full shrink-0 snap-start snap-always items-start overflow-hidden px-[6%] pt-[16dvh] pb-10 sm:items-center sm:pt-20 sm:pb-10"
     >
       {/* Dramatic Glowing Transparent "趙" Emblem (Lifted Clear of Bottom-Right Netlify Watermark on Mobile) */}
       {!sealFailed && (

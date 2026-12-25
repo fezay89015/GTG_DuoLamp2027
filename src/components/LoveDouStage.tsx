@@ -16,6 +16,7 @@ import {
   loadSingleImage,
   subscribeImageReady,
 } from '../utils/stagedPreloader';
+import { getScrollContainer } from '../utils/scrollContainer';
 
 function clamp01(v: number) {
   return Math.max(0, Math.min(1, v));
@@ -51,18 +52,26 @@ function drawMainDou(
   const dx = (cw - dw) * 0.5;
   const dy = (ch - dh) * 0.5;
 
-  // Color enhancement filter is applied via GPU-accelerated CSS on <canvas>
-  ctx.globalAlpha = 1;
-  ctx.drawImage(img, dx, dy, dw, dh);
-
-  // Smooth sub-frame optical crossfade for silky 60fps turntable motion
-  if (blendImg && blendImg.complete && blendImg.naturalWidth > 0 && blendAlpha > 0.04 && blendAlpha < 0.96) {
+  // Smooth full-range optical crossfade (0.0 -> 1.0) so frames never blink backward before advancing
+  const canBlend =
+    blendImg && blendImg.complete && blendImg.naturalWidth > 0 && blendAlpha > 0.01;
+  if (canBlend && blendAlpha >= 0.99) {
     const bScale = Math.min(cw / blendImg.naturalWidth, ch / blendImg.naturalHeight);
     const bdw = blendImg.naturalWidth * bScale;
     const bdh = blendImg.naturalHeight * bScale;
-    ctx.globalAlpha = blendAlpha * 0.82;
-    ctx.drawImage(blendImg, (cw - bdw) * 0.5, (ch - bdh) * 0.5, bdw, bdh);
     ctx.globalAlpha = 1;
+    ctx.drawImage(blendImg, (cw - bdw) * 0.5, (ch - bdh) * 0.5, bdw, bdh);
+  } else {
+    ctx.globalAlpha = 1;
+    ctx.drawImage(img, dx, dy, dw, dh);
+    if (canBlend) {
+      const bScale = Math.min(cw / blendImg.naturalWidth, ch / blendImg.naturalHeight);
+      const bdw = blendImg.naturalWidth * bScale;
+      const bdh = blendImg.naturalHeight * bScale;
+      ctx.globalAlpha = blendAlpha;
+      ctx.drawImage(blendImg, (cw - bdw) * 0.5, (ch - bdh) * 0.5, bdw, bdh);
+      ctx.globalAlpha = 1;
+    }
   }
 }
 
@@ -187,18 +196,18 @@ export function LoveDouStage() {
     cancelAnimationFrame(animRafRef.current);
 
     const startTime = performance.now();
-    // Reverse direction (23 -> 0), settle softly on front frame 0 with ZERO end-of-spin twitch
+    // Reverse direction (23 -> 0), seamless monotonic settle onto front frame 0 with zero end-of-spin twitch
     const duration = 1280;
     const maxIdx = LOVE_DOU_FRAMES.length - 1;
     let lockedFinal = false;
 
     const tick = (now: number) => {
       const rawT = clamp01((now - startTime) / duration);
-      // Entrance glide & rotation finish gracefully together by rawT = 0.88
-      const settledT = clamp01(rawT / 0.88);
-      const entry = easeOutCubic(settledT);
-      const turnT = easeOutCubic(clamp01(rawT / 0.82));
-      const turnDone = rawT >= 0.82;
+      // Entrance glide finishes cleanly at rawT = 0.88; rotation settles gently slightly before so frame 0 is locked before arrival stops
+      const entry = easeOutCubic(clamp01(rawT / 0.88));
+      const turnT = easeOutCubic(clamp01(rawT / 0.84));
+      const floatIdx = maxIdx * (1 - turnT);
+      const turnDone = rawT >= 0.84 || floatIdx <= 0.03;
 
       if (turnDone) {
         if (!lockedFinal) {
@@ -206,23 +215,21 @@ export function LoveDouStage() {
           renderFrame(0, false);
         }
       } else {
-        // Count DOWN from maxIdx (23) -> 0 so rotation direction is reversed
-        const floatIdx = maxIdx * (1 - turnT);
-        const frameFloor = Math.ceil(floatIdx);
-        const frameNext = Math.max(0, frameFloor - 1);
-        const frac = frameFloor - floatIdx;
+        const frameBase = Math.ceil(floatIdx);
+        const frameNext = Math.max(0, frameBase - 1);
+        const frac = frameBase - floatIdx;
 
-        if (!imagesRef.current[frameFloor]) {
-          loadSingleImage(LOVE_DOU_FRAMES[frameFloor]);
+        if (!imagesRef.current[frameBase]) {
+          loadSingleImage(LOVE_DOU_FRAMES[frameBase]);
         }
         if (!imagesRef.current[frameNext]) {
           loadSingleImage(LOVE_DOU_FRAMES[frameNext]);
         }
-        const frameChanged = frameFloor !== lastFrameRef.current;
+        // Keep outlines stable until final lock to avoid tail jitter/flicker
+        const frameChanged = frameBase !== lastFrameRef.current;
         const shouldSkipOutlines =
-          !frameChanged ||
-          (frameFloor !== maxIdx && frameFloor !== 0 && frameFloor % 2 !== 0);
-        renderFrame(frameFloor, shouldSkipOutlines, frameNext, frac);
+          !frameChanged || frameBase < 2 || (frameBase !== maxIdx && frameBase % 3 !== 0);
+        renderFrame(frameBase, shouldSkipOutlines, frameNext, frac);
       }
 
       const isMobile = window.innerWidth < 768;
@@ -236,8 +243,8 @@ export function LoveDouStage() {
 
       if (douRef.current) {
         douRef.current.style.transform = `translate3d(${glideX}px, ${glideY}px, 0) scale(${scaleVal})`;
-        // Delay zIndex drop until ghosts have completely faded out (prevents end-frame visual snap)
-        douRef.current.style.zIndex = isMobile && rawT < 0.96 ? '40' : '20';
+        // Keep z-index consistent above outlines; drop smoothly only once entrance & ghosts are finished
+        douRef.current.style.zIndex = isMobile && rawT < 0.99 ? '40' : '20';
         douRef.current.style.opacity = `${Math.max(0.28, entry)}`;
       }
 
@@ -362,11 +369,12 @@ export function LoveDouStage() {
       }
     };
 
+    const scrollTarget: EventTarget = getScrollContainer() ?? window;
     onScrollCheck();
-    window.addEventListener('scroll', onScrollCheck, { passive: true });
+    scrollTarget.addEventListener('scroll', onScrollCheck, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', onScrollCheck);
+      scrollTarget.removeEventListener('scroll', onScrollCheck);
       cancelAnimationFrame(animRafRef.current);
       window.removeEventListener('resize', sizeCanvases);
     };
@@ -410,7 +418,7 @@ export function LoveDouStage() {
     <section
       id="section-love"
       ref={sectionRef}
-      className="relative z-10 flex min-h-[88svh] snap-start items-center overflow-hidden border-b border-white/[0.08] px-[6%] pt-16 pb-10 md:min-h-[100svh] md:py-24"
+      className="relative z-10 flex h-[100dvh] w-full shrink-0 snap-start snap-always items-center overflow-hidden px-[6%] pt-[58px] pb-6 md:py-20"
     >
       {/* Soft Blurred Dou Photo Backdrop + Rose Pink Light Wash */}
       <div
@@ -494,7 +502,7 @@ export function LoveDouStage() {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
-          className="order-1 relative flex h-[43svh] touch-pan-y cursor-grab select-none items-center justify-center active:cursor-grabbing sm:h-[50svh] md:order-2 md:col-span-6 md:h-[60vh] lg:h-[68vh]"
+          className="order-1 relative flex h-[40dvh] touch-pan-y cursor-grab select-none items-center justify-center active:cursor-grabbing sm:h-[46dvh] md:order-2 md:col-span-6 md:h-[60vh] lg:h-[68vh]"
         >
           {reducedMotion ? (
             <img

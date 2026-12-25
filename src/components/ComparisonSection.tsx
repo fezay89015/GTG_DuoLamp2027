@@ -9,6 +9,7 @@ import {
   WEALTH_DOU_FRAMES,
 } from '../config/scrollytelling';
 import { BLESSING_PRODUCTS, BlessingId, GTG_LAMP_URL } from '../data/products';
+import { getScrollContainer } from '../utils/scrollContainer';
 import { BlessingVisual } from './BlessingVisual';
 
 type BundleFilter =
@@ -86,7 +87,21 @@ export function ComparisonSection() {
   const handleScrollToPlans = () => {
     const el = planSelectorRef.current;
     if (!el) return;
+    const container = getScrollContainer();
     const headerOffset = 68;
+    if (container) {
+      const targetTop = Math.max(
+        0,
+        Math.round(
+          el.getBoundingClientRect().top -
+            container.getBoundingClientRect().top +
+            container.scrollTop -
+            headerOffset
+        )
+      );
+      container.scrollTo({ top: targetTop, behavior: 'smooth' });
+      return;
+    }
     const targetTop = Math.max(
       0,
       Math.round(el.getBoundingClientRect().top + window.scrollY - headerOffset)
@@ -110,7 +125,7 @@ export function ComparisonSection() {
   return (
     <section
       id="section-compare"
-      className="relative z-10 mx-auto max-w-[1320px] px-[4%] py-16 md:px-[5%] md:py-28"
+      className="relative z-10 mx-auto w-full min-w-0 max-w-[1320px] shrink-0 px-[4%] py-16 md:px-[5%] md:py-28"
     >
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-[0.78rem] font-semibold tracking-[0.16em] text-[#f59b4c] md:text-[0.84rem]">
@@ -176,14 +191,14 @@ export function ComparisonSection() {
       </div>
 
       {/* Synchronized table-fixed Apple iPhone-Style Matrix: Equal Width Columns & Perfectly Aligned Horizontal Dividers */}
-      <div className="mt-6 md:mt-8">
+      <div className="mt-6 w-full min-w-0 md:mt-8">
         {!isSingle && !isPair && (
           <p className="mb-2 text-right text-[0.7rem] text-[#9e8d86] md:hidden">
             左右滑動並排比較全部 6 款 →
           </p>
         )}
 
-        <div className={isSingle ? 'mx-auto max-w-sm' : 'no-scrollbar overflow-x-auto pb-2'}>
+        <div className={isSingle ? 'mx-auto w-full max-w-sm' : 'no-scrollbar w-full min-w-0 overflow-x-auto pb-2'}>
           <table
             className={`w-full table-fixed border-collapse text-center ${
               isSingle ? '' : isPair ? 'w-full' : 'min-w-[900px] lg:min-w-0'
@@ -271,68 +286,66 @@ export function ComparisonSection() {
           </table>
         </div>
 
-        {/* Contextual Gift / Add-On Block: ONLY shown when an eligible bundle or item tab is selected */}
+        {/* Contextual Gift / Add-On Block: Seamless (No Outer Border/Color Block) & Compact Side-by-Side on Mobile */}
         {showBundlePerks && (
-          <div className="mx-auto mt-6 max-w-4xl border-t border-[#f5c36d]/25 bg-gradient-to-b from-[#f58229]/[0.07] to-transparent px-3 pb-6 pt-6 sm:px-5 sm:pt-8">
+          <div className="mx-auto mt-8 max-w-4xl px-0 pb-4 pt-2 sm:mt-10 sm:px-4">
             <div className="text-center">
-              <p className="text-[0.7rem] font-semibold tracking-[0.16em] text-[#f5c36d] sm:text-[0.76rem]">
+              <p className="text-[0.68rem] font-semibold tracking-[0.14em] text-[#f5c36d] sm:text-[0.76rem]">
                 此方案專屬（{activeBundle?.label}）· 優惠二選一
               </p>
-              <h3 className="mt-1.5 text-[clamp(1.25rem,2.6vw,1.8rem)] font-bold tracking-[-0.02em] text-[#faf6f2]">
+              <h3 className="mt-1 text-[clamp(1.15rem,2.6vw,1.8rem)] font-bold tracking-[-0.02em] text-[#faf6f2]">
                 免費結緣 <span className="text-keynote-gold">或</span> 加價換購
               </h3>
             </div>
 
-            <div className="relative mt-5 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-[1fr_auto_1fr] sm:gap-5">
+            <div className="relative mt-4 grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-1.5 sm:mt-6 sm:gap-5">
               {/* Option 1: 免費結緣 財源管進 */}
-              <article className="surface-liquid-glass flex flex-col items-center rounded-[1.5rem] p-4 text-center sm:p-5">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#f5c36d]/45 bg-[#f5c36d]/12 px-3.5 py-1 text-[0.72rem] font-bold tracking-wider text-[#f5c36d]">
-                  <Gift className="h-3.5 w-3.5" aria-hidden="true" />
+              <article className="surface-liquid-glass flex flex-col items-center rounded-2xl p-2.5 text-center sm:rounded-[1.5rem] sm:p-5">
+                <div className="inline-flex items-center gap-1 rounded-full border border-[#f5c36d]/45 bg-[#f5c36d]/12 px-2 py-0.5 text-[0.62rem] font-bold tracking-wider text-[#f5c36d] sm:gap-1.5 sm:px-3.5 sm:py-1 sm:text-[0.72rem]">
+                  <Gift className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                   <span>免費結緣</span>
                 </div>
-                <h4 className="mt-2.5 text-lg font-bold text-[#faf6f2] sm:text-xl">
+                <h4 className="mt-2 text-[0.82rem] font-bold leading-tight text-[#faf6f2] sm:mt-2.5 sm:text-xl">
                   財源管進一組
                 </h4>
-                <p className="mt-1 text-[0.72rem] text-[#b5a39b]">
-                  專屬禮盒＋收納袋＋不鏽鋼吸管與清潔刷
+                <p className="mt-1 text-[0.62rem] leading-[1.35] text-[#b5a39b] sm:text-[0.72rem]">
+                  禮盒＋收納袋＋吸管與清潔刷
                 </p>
 
-                <div className="mt-4 flex h-48 w-full items-center justify-center rounded-2xl bg-gradient-to-b from-white/[0.04] to-transparent p-2.5 sm:h-56">
+                <div className="mt-2.5 flex h-24 w-full items-center justify-center rounded-xl bg-white/[0.03] p-1.5 sm:mt-4 sm:h-48 sm:rounded-2xl sm:p-2.5">
                   <img
                     src={GIFT_STRAW_SRC}
                     alt="免費結緣 財源管進一組"
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-auto max-w-full object-contain drop-shadow-[0_14px_28px_rgba(245,195,109,0.22)]"
+                    className="h-full w-auto max-w-full object-contain drop-shadow-[0_10px_20px_rgba(245,195,109,0.22)]"
                   />
                 </div>
               </article>
 
-              {/* Center Glowing 「或」 Divider */}
-              <div className="flex items-center justify-center py-0.5 sm:py-0">
-                <div className="flex items-center gap-3 sm:flex-col">
-                  <div className="h-px w-12 bg-gradient-to-r from-transparent to-[#f59b4c]/60 sm:h-16 sm:w-px sm:bg-gradient-to-b" />
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#f5c36d]/65 bg-[#1a0906] text-base font-bold text-keynote-gold shadow-[0_0_24px_rgba(245,155,76,0.35)] sm:h-12 sm:w-12 sm:text-lg">
-                    或
-                  </span>
-                  <div className="h-px w-12 bg-gradient-to-l from-transparent to-[#f59b4c]/60 sm:h-16 sm:w-px sm:bg-gradient-to-t" />
-                </div>
+              {/* Center Glowing 「或」 Divider (Always Vertical Between Both Cards) */}
+              <div className="flex flex-col items-center justify-center px-0.5 sm:px-0">
+                <div className="h-8 w-px bg-gradient-to-b from-transparent to-[#f59b4c]/60 sm:h-16" />
+                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#f5c36d]/65 bg-[#1a0906] text-[0.72rem] font-bold text-keynote-gold shadow-[0_0_16px_rgba(245,155,76,0.35)] sm:h-11 sm:w-11 sm:text-lg">
+                  或
+                </span>
+                <div className="h-8 w-px bg-gradient-to-t from-transparent to-[#f59b4c]/60 sm:h-16" />
               </div>
 
               {/* Option 2: 加價換購 財神聖杯 */}
-              <article className="surface-liquid-glass flex flex-col items-center rounded-[1.5rem] p-4 text-center sm:p-5">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#f59b4c]/50 bg-[#f58229]/15 px-3.5 py-1 text-[0.72rem] font-bold tracking-wider text-[#ffbc80]">
-                  <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              <article className="surface-liquid-glass flex flex-col items-center rounded-2xl p-2.5 text-center sm:rounded-[1.5rem] sm:p-5">
+                <div className="inline-flex items-center gap-1 rounded-full border border-[#f59b4c]/50 bg-[#f58229]/15 px-2 py-0.5 text-[0.62rem] font-bold tracking-wider text-[#ffbc80] sm:gap-1.5 sm:px-3.5 sm:py-1 sm:text-[0.72rem]">
+                  <ShoppingBag className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                   <span>加價換購</span>
                 </div>
-                <h4 className="mt-2.5 text-lg font-bold text-[#faf6f2] sm:text-xl">
+                <h4 className="mt-2 text-[0.82rem] font-bold leading-tight text-[#faf6f2] sm:mt-2.5 sm:text-xl">
                   限量版 財神聖杯
                 </h4>
-                <p className="mt-1 text-[0.72rem] text-[#b5a39b]">
-                  隨機一款 · 含財神彩繪限定盒裝
+                <p className="mt-1 text-[0.62rem] leading-[1.35] text-[#b5a39b] sm:text-[0.72rem]">
+                  隨機一款 · 含限定盒裝
                 </p>
 
-                <div className="mt-4 flex h-48 w-full items-center justify-center overflow-hidden rounded-2xl bg-black/40 sm:h-56">
+                <div className="mt-2.5 flex h-24 w-full items-center justify-center overflow-hidden rounded-xl bg-black/40 sm:mt-4 sm:h-48 sm:rounded-2xl">
                   <img
                     src={GIFT_CUP_SRC}
                     alt="加價換購 限量版 財神聖杯"

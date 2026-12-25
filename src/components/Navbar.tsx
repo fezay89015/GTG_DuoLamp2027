@@ -1,6 +1,7 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { BRAND_LOGO_SRC } from '../config/scrollytelling';
+import { getScrollContainer } from '../utils/scrollContainer';
 
 interface NavbarProps {
   onNavigate: (sectionId: string) => void;
@@ -33,17 +34,21 @@ export function Navbar({ onNavigate }: NavbarProps) {
       'section-compare',
     ];
 
+    const container = getScrollContainer();
     const updateOnScroll = () => {
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        const doc = document.documentElement;
-        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
-        const pct = Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
+        const scrollTop = container ? container.scrollTop : window.scrollY;
+        const maxScroll = container
+          ? Math.max(1, container.scrollHeight - container.clientHeight)
+          : Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.max(0, Math.min(100, (scrollTop / maxScroll) * 100));
         if (progressBarRef.current) {
           progressBarRef.current.style.width = `${pct}%`;
         }
 
-        const mid = window.innerHeight * 0.42;
+        const viewH = container ? container.clientHeight : window.innerHeight;
+        const mid = viewH * 0.42;
         let current = 'section-hero';
         for (const id of sectionOrder) {
           const el = document.getElementById(id);
@@ -51,7 +56,7 @@ export function Navbar({ onNavigate }: NavbarProps) {
           const rect = el.getBoundingClientRect();
           if (rect.top <= mid && rect.bottom >= mid * 0.35) {
             if (id === 'section-wealth') {
-              const travel = Math.max(1, rect.height - window.innerHeight);
+              const travel = Math.max(1, rect.height - viewH);
               const stageP = -rect.top / travel;
               current = stageP >= 0.48 ? 'section-artifacts' : 'section-wealth';
             } else {
@@ -64,9 +69,10 @@ export function Navbar({ onNavigate }: NavbarProps) {
     };
 
     updateOnScroll();
-    window.addEventListener('scroll', updateOnScroll, { passive: true });
+    const scrollTarget: EventTarget = container ?? window;
+    scrollTarget.addEventListener('scroll', updateOnScroll, { passive: true });
     return () => {
-      window.removeEventListener('scroll', updateOnScroll);
+      scrollTarget.removeEventListener('scroll', updateOnScroll);
       cancelAnimationFrame(rafId);
     };
   }, []);

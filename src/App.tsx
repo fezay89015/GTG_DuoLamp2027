@@ -9,223 +9,120 @@ import { WealthDouStage } from './components/WealthDouStage';
 import { WhyLightSection } from './components/WhyLightSection';
 import { BRAND_LOGO_SRC } from './config/scrollytelling';
 import { usePrefersReducedMotion } from './hooks/useReducedMotion';
-
-function easeInOutCubic(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
+import { SCROLL_CONTAINER_ID } from './utils/scrollContainer';
 
 export default function App() {
   const reducedMotion = usePrefersReducedMotion();
-  const glideActiveRef = useRef(false);
-  const glideRafRef = useRef(0);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const navLockTimerRef = useRef<number>(0);
 
-  const smoothScrollTo = useCallback(
-    (targetY: number, duration = 740) => {
-      cancelAnimationFrame(glideRafRef.current);
-      if (reducedMotion) {
-        document.documentElement.classList.remove('is-gliding');
-        window.scrollTo({ top: targetY, behavior: 'auto' });
-        return;
-      }
-      const startY = window.scrollY;
-      const dist = targetY - startY;
-      if (Math.abs(dist) < 4) return;
+  // Dynamically turn off mandatory snap once the user enters 「為什麼需要點燈？」 so long content & ComparisonSection scroll 100% freely
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
 
-      glideActiveRef.current = true;
-      document.documentElement.classList.add('is-gliding');
-      const startTime = performance.now();
-      const step = (now: number) => {
-        const t = Math.min(1, (now - startTime) / duration);
-        window.scrollTo({
-          top: startY + dist * easeInOutCubic(t),
-          behavior: 'instant' as ScrollBehavior,
-        });
-        if (t < 1) {
-          glideRafRef.current = requestAnimationFrame(step);
-        } else {
-          window.setTimeout(() => {
-            glideActiveRef.current = false;
-            document.documentElement.classList.remove('is-gliding');
-          }, 90);
-        }
-      };
-      glideRafRef.current = requestAnimationFrame(step);
-    },
-    [reducedMotion]
-  );
+    const syncSnapMode = () => {
+      if (container.dataset.navScrolling === '1') return;
+      const whyEl = document.getElementById('section-why-light');
+      if (!whyEl) return;
+      const whyOffsetTop =
+        whyEl.getBoundingClientRect().top -
+        container.getBoundingClientRect().top +
+        container.scrollTop;
+      const inFreeZone = container.scrollTop >= whyOffsetTop - 18;
+      container.classList.toggle('snap-disabled', inFreeZone);
+    };
 
-  const getChapterStops = useCallback((): number[] => {
-    const hero = document.getElementById('section-hero');
-    const wealth = document.getElementById('section-wealth');
-    const love = document.getElementById('section-love');
-    const lamps = document.getElementById('section-lamps');
-
-    const topOf = (el: HTMLElement | null) =>
-      el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : 0;
-
-    const wealthTop = topOf(wealth);
-    const wealthTravel = wealth
-      ? Math.max(0, wealth.getBoundingClientRect().height - window.innerHeight)
-      : 0;
-
-    return [
-      topOf(hero),
-      wealthTop,
-      Math.round(wealthTop + wealthTravel * 0.96),
-      topOf(love),
-      topOf(lamps),
-    ].filter((y, idx, arr) => idx === 0 || y > arr[idx - 1] + 80);
-  }, []);
-
-  const getGlideDuration = useCallback((fromY: number, toY: number): number => {
-    const wealth = document.getElementById('section-wealth');
-    if (wealth) {
-      const wealthTop = Math.round(wealth.getBoundingClientRect().top + window.scrollY);
-      const wealthTravel = Math.max(
-        0,
-        wealth.getBoundingClientRect().height - window.innerHeight
-      );
-      const wealthArtifacts = Math.round(wealthTop + wealthTravel * 0.96);
-      const isWealthToArtifacts =
-        Math.abs(fromY - wealthTop) < 120 && Math.abs(toY - wealthArtifacts) < 120;
-      const isArtifactsToWealth =
-        Math.abs(fromY - wealthArtifacts) < 120 && Math.abs(toY - wealthTop) < 120;
-      if (isWealthToArtifacts || isArtifactsToWealth) {
-        return 1180;
-      }
-    }
-    return 740;
+    syncSnapMode();
+    container.addEventListener('scroll', syncSnapMode, { passive: true });
+    window.addEventListener('resize', syncSnapMode);
+    return () => {
+      container.removeEventListener('scroll', syncSnapMode);
+      window.removeEventListener('resize', syncSnapMode);
+      window.clearTimeout(navLockTimerRef.current);
+    };
   }, []);
 
   const handleNavigate = useCallback(
     (sectionId: string) => {
+      const container = scrollContainerRef.current;
+      if (!container) return;
+
+      let targetTop = 0;
       if (sectionId === 'section-artifacts') {
         const wealthEl = document.getElementById('section-wealth');
-        if (wealthEl) {
-          const rect = wealthEl.getBoundingClientRect();
-          const travel = Math.max(0, rect.height - window.innerHeight);
-          const targetY = window.scrollY + rect.top + travel * 0.96;
-          smoothScrollTo(targetY, getGlideDuration(window.scrollY, targetY));
-          return;
-        }
+        if (!wealthEl) return;
+        const cRect = container.getBoundingClientRect();
+        const wRect = wealthEl.getBoundingClientRect();
+        const travel = Math.max(0, wRect.height - container.clientHeight);
+        targetTop = Math.round(wRect.top - cRect.top + container.scrollTop + travel);
+      } else {
+        const target = document.getElementById(sectionId);
+        if (!target) return;
+        const cRect = container.getBoundingClientRect();
+        const tRect = target.getBoundingClientRect();
+        targetTop = Math.round(tRect.top - cRect.top + container.scrollTop);
       }
-      const target = document.getElementById(sectionId);
-      if (target) {
-        smoothScrollTo(
-          Math.round(target.getBoundingClientRect().top + window.scrollY),
-          740
-        );
-      }
+
+      // Temporarily pause snap while jumping via nav/CTA so smooth scroll lands accurately
+      container.dataset.navScrolling = '1';
+      container.classList.add('snap-disabled');
+      container.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+
+      window.clearTimeout(navLockTimerRef.current);
+      navLockTimerRef.current = window.setTimeout(
+        () => {
+          delete container.dataset.navScrolling;
+          const whyEl = document.getElementById('section-why-light');
+          if (whyEl) {
+            const whyOffsetTop =
+              whyEl.getBoundingClientRect().top -
+              container.getBoundingClientRect().top +
+              container.scrollTop;
+            container.classList.toggle(
+              'snap-disabled',
+              container.scrollTop >= whyOffsetTop - 18
+            );
+          }
+        },
+        reducedMotion ? 60 : 850
+      );
     },
-    [getGlideDuration, smoothScrollTo]
+    [reducedMotion]
   );
 
-  // One-scroll chapter glide ABOVE #section-why-light; 100% free native scrolling AT/BELOW #section-why-light
-  useEffect(() => {
-    if (reducedMotion) return;
-
-    const onWheel = (e: WheelEvent) => {
-      // Ignore horizontal scroll / zoom pinch gestures
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      // Lowered threshold (6px) so high-precision trackpads & Netlify desktop browsers respond reliably
-      if (Math.abs(e.deltaY) < 6) return;
-
-      const whyEl = document.getElementById('section-why-light');
-      if (!whyEl) return;
-      const whyTop = whyEl.getBoundingClientRect().top + window.scrollY;
-
-      const currentY = window.scrollY;
-      // Inside or below 「為什麼需要點燈？」: allow completely free native scrolling!
-      if (currentY >= whyTop - 10) {
-        if (e.deltaY < 0 && currentY <= whyTop + 14) {
-          e.preventDefault();
-          if (!glideActiveRef.current) {
-            const stops = getChapterStops();
-            const prevStop = [...stops].reverse().find((s) => s < currentY - 40);
-            if (prevStop !== undefined) smoothScrollTo(prevStop, 740);
-          }
-        }
-        return;
-      }
-
-      // If currently mid-glide, consume trailing inertial ticks smoothly
-      if (glideActiveRef.current) {
-        e.preventDefault();
-        return;
-      }
-
-      // Check if the user is inside a non-sticky section taller than the viewport; let them scroll freely to view all content
-      const vh = window.innerHeight;
-      const nonStickyIds = ['section-hero', 'section-love', 'section-lamps'];
-      for (const id of nonStickyIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top + currentY;
-        const bottom = top + el.getBoundingClientRect().height;
-        if (currentY >= top - 16 && currentY < bottom - 16) {
-          if (e.deltaY > 0 && bottom > currentY + vh + 24) {
-            // Still more content below inside this section — allow native scrolling
-            return;
-          }
-          if (e.deltaY < 0 && top < currentY - 24) {
-            // Still more content above inside this section — allow native scrolling
-            return;
-          }
-          break;
-        }
-      }
-
-      const stops = getChapterStops();
-      if (e.deltaY > 0) {
-        const nextStop = stops.find((s) => s > currentY + 45);
-        if (nextStop !== undefined) {
-          e.preventDefault();
-          smoothScrollTo(nextStop, getGlideDuration(currentY, nextStop));
-        } else {
-          // Stepping down from lamps section into free-scrolling 「為什麼需要點燈？」
-          e.preventDefault();
-          smoothScrollTo(Math.round(whyTop), 760);
-        }
-      } else {
-        const prevStop = [...stops].reverse().find((s) => s < currentY - 45);
-        if (prevStop !== undefined) {
-          e.preventDefault();
-          smoothScrollTo(prevStop, getGlideDuration(currentY, prevStop));
-        }
-      }
-    };
-
-    window.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      cancelAnimationFrame(glideRafRef.current);
-      document.documentElement.classList.remove('is-gliding');
-    };
-  }, [getChapterStops, getGlideDuration, reducedMotion, smoothScrollTo]);
-
   return (
-    <div className="relative min-h-screen w-full bg-[#050203] text-[#faf6f2] selection:bg-[#e04d1f]/35 selection:text-white">
+    <div className="relative h-full w-full overflow-hidden bg-[#050203] text-[#faf6f2] selection:bg-[#e04d1f]/35 selection:text-white">
       {/* Background Tapered Firelight & Ember Wisps Accelerated by Scroll Velocity */}
       <EmberBackdropCanvas />
 
       <Navbar onNavigate={handleNavigate} />
 
-      <main className="relative z-10">
-        <HeroSection onJumpCompare={() => handleNavigate('section-compare')} />
+      {/* Single Full-Viewport Scroll Container (Native CSS Scroll-Snap Works on Mobile & Desktop & Netlify) */}
+      <div
+        id={SCROLL_CONTAINER_ID}
+        ref={scrollContainerRef}
+        className="snap-scroll-container no-scrollbar relative z-10 flex h-[100dvh] w-full flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain"
+      >
+        <main className="flex w-full flex-col">
+          <HeroSection onJumpCompare={() => handleNavigate('section-compare')} />
 
-        <WealthDouStage />
+          <WealthDouStage />
 
-        <LoveDouStage />
+          <LoveDouStage />
 
-        <ThreeLampsStage />
+          <ThreeLampsStage />
 
-        <WhyLightSection />
+          <WhyLightSection />
 
-        <ComparisonSection />
-      </main>
+          <ComparisonSection />
+        </main>
 
-      <footer className="relative z-10 border-t border-white/[0.08] bg-[#040102]/95 px-[6%] py-12 text-xs text-[#a89993]">
-        <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-6 text-center md:flex-row md:items-end md:justify-between md:text-left">
+        <footer className="relative z-10 shrink-0 bg-[#040102]/90 px-[6%] py-12 text-xs text-[#a89993]">
+          <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-6 text-center md:flex-row md:items-end md:justify-between md:text-left">
           <div className="flex flex-col items-center md:items-start">
             <img
               src={BRAND_LOGO_SRC}
@@ -300,7 +197,8 @@ export default function App() {
             </p>
           </div>
         </div>
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }

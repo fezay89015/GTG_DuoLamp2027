@@ -139,24 +139,24 @@ export const WEALTH_OUTLINE_SPECS: OutlineSpec[] = [
   },
 ];
 
-/**
- * Extracts a razor-thin hollow outline-ONLY contour (zero solid fill) from a transparent PNG.
- * Uses 8 radial offsets of a solid tinted silhouette followed by `destination-out` center punch.
- */
-export function buildHollowOutline(
-  target: HTMLCanvasElement | null,
-  img: HTMLImageElement,
-  strokeColor: string,
-  scratchCanvas: HTMLCanvasElement,
-  thickness = 1.15
-) {
-  if (!target || !img.complete || img.naturalWidth === 0) return;
-  const ctx = target.getContext('2d');
-  const sCtx = scratchCanvas.getContext('2d');
-  if (!ctx || !sCtx) return;
+// Permanent per-image cache of the thin white hollow edge mask (computed ONCE per frame URL, ~0.2ms tint per layer thereafter)
+const outlineMaskCache = new Map<string, HTMLCanvasElement>();
 
-  const cw = target.width;
-  const ch = target.height;
+function getOrCreateOutlineMask(
+  img: HTMLImageElement,
+  cw: number,
+  ch: number,
+  scratchCanvas: HTMLCanvasElement,
+  thickness: number
+): HTMLCanvasElement | null {
+  const key = `${img.currentSrc || img.src}|${cw}x${ch}|${thickness}`;
+  const cached = outlineMaskCache.get(key);
+  if (cached) return cached;
+
+  if (!img.complete || img.naturalWidth === 0) return null;
+  const sCtx = scratchCanvas.getContext('2d');
+  if (!sCtx) return null;
+
   if (scratchCanvas.width !== cw || scratchCanvas.height !== ch) {
     scratchCanvas.width = cw;
     scratchCanvas.height = ch;
@@ -172,29 +172,67 @@ export function buildHollowOutline(
   const dx = (cw - dw) * 0.5;
   const dy = (ch - dh) * 0.5;
 
-  // 1. Solid tinted mask on scratch canvas
+  // 1. Solid white silhouette on scratch canvas
   sCtx.save();
   sCtx.globalCompositeOperation = 'source-over';
   sCtx.clearRect(0, 0, cw, ch);
   sCtx.drawImage(img, dx, dy, dw, dh);
   sCtx.globalCompositeOperation = 'source-in';
-  sCtx.fillStyle = strokeColor;
+  sCtx.fillStyle = '#ffffff';
   sCtx.fillRect(0, 0, cw, ch);
   sCtx.restore();
 
-  // 2. Stamp 8 radial offsets, then punch out the interior to leave only a thin glowing line
-  ctx.save();
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.clearRect(0, 0, cw, ch);
+  // 2. Stamp 8 radial offsets onto cached mask, then punch out center for a razor-thin hollow line
+  const maskCanvas = document.createElement('canvas');
+  maskCanvas.width = cw;
+  maskCanvas.height = ch;
+  const mCtx = maskCanvas.getContext('2d');
+  if (!mCtx) return null;
+
+  mCtx.save();
+  mCtx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < 8; i++) {
     const angle = (i / 8) * Math.PI * 2;
-    ctx.drawImage(
+    mCtx.drawImage(
       scratchCanvas,
       Math.cos(angle) * thickness,
       Math.sin(angle) * thickness
     );
   }
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.drawImage(img, dx, dy, dw, dh);
+  mCtx.globalCompositeOperation = 'destination-out';
+  mCtx.drawImage(img, dx, dy, dw, dh);
+  mCtx.restore();
+
+  outlineMaskCache.set(key, maskCanvas);
+  return maskCanvas;
+}
+
+/**
+ * Draws a razor-thin hollow outline-ONLY contour (zero solid fill) from a transparent PNG.
+ * Uses a per-frame cached edge mask so all 6 glowing layers stay locked in real time during manual dragging.
+ */
+export function buildHollowOutline(
+  target: HTMLCanvasElement | null,
+  img: HTMLImageElement,
+  strokeColor: string,
+  scratchCanvas: HTMLCanvasElement,
+  thickness = 1.15
+) {
+  if (!target || !img.complete || img.naturalWidth === 0) return;
+  const ctx = target.getContext('2d');
+  if (!ctx) return;
+
+  const cw = target.width;
+  const ch = target.height;
+  const mask = getOrCreateOutlineMask(img, cw, ch, scratchCanvas, thickness);
+  if (!mask) return;
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, cw, ch);
+  ctx.drawImage(mask, 0, 0, cw, ch);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = strokeColor;
+  ctx.fillRect(0, 0, cw, ch);
   ctx.restore();
 }

@@ -118,24 +118,25 @@ export function WealthDouStage() {
         const scale = Math.min(cw / img.naturalWidth, ch / img.naturalHeight);
         const dw = img.naturalWidth * scale;
         const dh = img.naturalHeight * scale;
-        ctx.globalAlpha = 1;
-        ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
-
-        // Smooth sub-frame optical crossfade for silky 60fps turntable motion
-        if (
-          blendFrameIdx !== undefined &&
-          blendAlpha > 0.04 &&
-          blendAlpha < 0.96
-        ) {
-          const nextImg = imagesRef.current[blendFrameIdx];
-          if (nextImg && nextImg.complete && nextImg.naturalWidth > 0) {
-            const nScale = Math.min(
-              cw / nextImg.naturalWidth,
-              ch / nextImg.naturalHeight
-            );
+        // Smooth full-range optical crossfade (0.0 -> 1.0) so frames never blink backward
+        const nextImg =
+          blendFrameIdx !== undefined ? imagesRef.current[blendFrameIdx] : null;
+        const canBlend =
+          nextImg && nextImg.complete && nextImg.naturalWidth > 0 && blendAlpha > 0.01;
+        if (canBlend && blendAlpha >= 0.99) {
+          const nScale = Math.min(cw / nextImg.naturalWidth, ch / nextImg.naturalHeight);
+          const ndw = nextImg.naturalWidth * nScale;
+          const ndh = nextImg.naturalHeight * nScale;
+          ctx.globalAlpha = 1;
+          ctx.drawImage(nextImg, (cw - ndw) * 0.5, (ch - ndh) * 0.5, ndw, ndh);
+        } else {
+          ctx.globalAlpha = 1;
+          ctx.drawImage(img, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+          if (canBlend) {
+            const nScale = Math.min(cw / nextImg.naturalWidth, ch / nextImg.naturalHeight);
             const ndw = nextImg.naturalWidth * nScale;
             const ndh = nextImg.naturalHeight * nScale;
-            ctx.globalAlpha = blendAlpha * 0.82;
+            ctx.globalAlpha = blendAlpha;
             ctx.drawImage(nextImg, (cw - ndw) * 0.5, (ch - ndh) * 0.5, ndw, ndh);
             ctx.globalAlpha = 1;
           }
@@ -199,6 +200,13 @@ export function WealthDouStage() {
       ) {
         drawMainAndOutlines(Math.max(0, lastFrameRef.current));
       }
+    });
+
+    // Preload all 10 artifact cutout images up front so switching never flashes or jumps sizes
+    DOU_ARTIFACTS.forEach((artifact) => {
+      const preload = new Image();
+      preload.decoding = 'async';
+      preload.src = artifact.image;
     });
 
     return () => {
@@ -306,11 +314,9 @@ export function WealthDouStage() {
             loadSingleImage(WEALTH_DOU_FRAMES[blendIdx]);
           }
           const frameChanged = frameIdx !== lastFrameRef.current;
-          const skipOutlines =
-            !frameChanged ||
-            (frameIdx !== WEALTH_BACK_START_IDX && frameIdx !== 0 && stepFloor % 2 !== 0);
           lastFrameRef.current = frameIdx;
-          drawMainAndOutlines(frameIdx, skipOutlines, blendIdx, stepFrac);
+          // Outlines use per-frame cached edge masks, so live sync stays silky at 60fps
+          drawMainAndOutlines(frameIdx, !frameChanged && lastDrawnFrameRef.current === frameIdx, blendIdx, stepFrac);
         } else if (frameIdx !== lastFrameRef.current) {
           lastFrameRef.current = frameIdx;
           if (!imagesRef.current[frameIdx]) {
@@ -498,8 +504,8 @@ export function WealthDouStage() {
       if (!imagesRef.current[nextFrame]) {
         loadSingleImage(WEALTH_DOU_FRAMES[nextFrame]);
       }
-      // Skip heavy outline redraws while dragging for silky 60fps 360° spin
-      drawMainAndOutlines(nextFrame, true);
+      // Cached edge masks keep all 6 contour outlines synced live at 60fps while dragging
+      drawMainAndOutlines(nextFrame, false);
     }
   };
 
@@ -513,7 +519,7 @@ export function WealthDouStage() {
     return (
       <section
         id="section-wealth"
-        className="relative z-10 border-b border-white/[0.08] px-[6%] py-20"
+        className="relative z-10 shrink-0 px-[6%] py-20"
       >
         <span id="section-artifacts" className="sr-only" aria-hidden="true" />
         <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-center gap-10 lg:grid-cols-12">
@@ -559,12 +565,13 @@ export function WealthDouStage() {
     <section
       id="section-wealth"
       ref={trackRef}
-      className="relative z-10 h-[175svh] snap-start border-b border-white/[0.08] lg:h-[195vh]"
+      className="relative z-10 h-[180dvh] w-full shrink-0 lg:h-[195dvh]"
     >
       <span id="section-artifacts" className="sr-only" aria-hidden="true" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px snap-end" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[100dvh] snap-start snap-always" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[100dvh] snap-end snap-always" />
 
-      <div className="sticky top-0 flex h-[100svh] w-full items-center overflow-hidden px-[5%] pt-12 lg:px-[6%] lg:pt-10">
+      <div className="sticky top-0 flex h-[100dvh] w-full items-center overflow-hidden px-[5%] pt-12 lg:px-[6%] lg:pt-10">
         {/* Soft Blurred Dou Photo Backdrop + Warm Yellow-Orange Light Wash */}
         <div
           aria-hidden="true"
@@ -648,14 +655,16 @@ export function WealthDouStage() {
             }}
             className="pointer-events-auto absolute z-20 aspect-[27/50] h-[38svh] w-auto touch-pan-y cursor-grab select-none will-change-transform active:cursor-grabbing sm:h-[46svh] lg:h-[60vh]"
           >
-            {/* Pin-specific focus halo once artifacts unlock (zero box boundary) */}
+            {/* Pin-specific focus halo centered strictly on active pin coordinate (zero box boundary) */}
             <div
               ref={pinHaloRef}
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[-38%] opacity-0 transition-opacity duration-500"
               style={{
-                background: `radial-gradient(circle closest-side at ${activeArtifact.pinLeft} ${activeArtifact.pinTop}, ${activeArtifact.glowColor} 0%, rgba(245,130,41,0.12) 32%, rgba(5,2,3,0) 72%)`,
+                left: activeArtifact.pinLeft,
+                top: activeArtifact.pinTop,
+                background: `radial-gradient(circle closest-side, ${activeArtifact.glowColor} 0%, rgba(245,130,41,0.16) 36%, rgba(5,2,3,0) 100%)`,
               }}
+              className="pointer-events-none absolute aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 opacity-0 transition-all duration-300"
             />
 
             {/* Left-3 + Right-3 Thin Glowing Hollow Contour Outlines */}
@@ -696,14 +705,14 @@ export function WealthDouStage() {
               className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
             >
               <div
-                className="animate-lamp-glow absolute left-[53%] top-[56%] aspect-square w-[68%]"
+                className="animate-lamp-glow absolute left-[49%] top-[54%] aspect-square w-[68%]"
                 style={{
                   background:
                     'radial-gradient(circle closest-side, rgba(255, 224, 150, 0.88) 0%, rgba(255, 86, 38, 0.56) 36%, rgba(224, 48, 22, 0.18) 66%, rgba(224, 48, 22, 0) 100%)',
                 }}
               />
               <div
-                className="animate-lamp-glow absolute left-[53%] top-[56%] aspect-square w-[32%]"
+                className="animate-lamp-glow absolute left-[49%] top-[54%] aspect-square w-[32%]"
                 style={{
                   background:
                     'radial-gradient(circle closest-side, rgba(255, 248, 220, 0.94) 0%, rgba(255, 138, 64, 0.52) 48%, rgba(255, 138, 64, 0) 100%)',
@@ -787,7 +796,7 @@ export function WealthDouStage() {
               key={activeArtifact.id}
               className="grid grid-cols-12 items-center gap-3 lg:gap-6"
             >
-              <div className="isolate relative col-span-4 flex h-24 items-center justify-center overflow-hidden rounded-2xl border border-[#f1c77d]/35 bg-[#0c0405]/85 p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] [clip-path:inset(0_round_1rem)] [transform:translateZ(0)] sm:h-28 lg:h-40">
+              <div className="isolate relative col-span-4 h-24 overflow-hidden rounded-2xl border border-[#f1c77d]/35 bg-[#0c0405]/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] [clip-path:inset(0_round_1rem)] [transform:translateZ(0)] sm:h-28 lg:h-40">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0"
@@ -806,32 +815,35 @@ export function WealthDouStage() {
                     }}
                   />
                 )}
-                <img
-                  key={activeArtifact.id}
-                  src={activeArtifact.image}
-                  alt={activeArtifact.name}
-                  referrerPolicy="no-referrer"
-                  style={
-                    activeArtifact.isCutout
-                      ? activeArtifact.previewRotate || activeArtifact.previewScale
-                        ? {
-                            transform: `rotate(${activeArtifact.previewRotate ?? 0}deg) scale(${activeArtifact.previewScale ?? 1})`,
-                          }
-                        : undefined
-                      : { objectPosition: activeArtifact.cropPosition }
-                  }
-                  className={
-                    activeArtifact.blendDarkBg
-                      ? 'relative z-10 h-auto w-auto max-h-[88%] max-w-[88%] shrink-0 rounded-xl object-contain mix-blend-lighten drop-shadow-[0_8px_18px_rgba(245,155,76,0.2)]'
-                      : activeArtifact.isCutout
-                        ? `relative z-10 h-auto w-auto max-h-[88%] max-w-[88%] shrink-0 object-contain ${
-                            activeArtifact.id === 'lamp'
-                              ? 'drop-shadow-[0_0_18px_rgba(255,96,42,0.75)]'
-                              : 'drop-shadow-[0_8px_16px_rgba(0,0,0,0.55)]'
-                          }`
-                        : 'relative z-10 h-full w-full -translate-y-0.5 scale-[2.2] object-cover drop-shadow-[0_10px_24px_rgba(245,130,41,0.4)] [mask-image:radial-gradient(circle,black_44%,transparent_72%)]'
-                  }
-                />
+                {/* Fixed absolute inner stage guarantees uniform artifact sizing with zero flex/ratio jumps */}
+                <div className="absolute inset-2.5 flex items-center justify-center sm:inset-3">
+                  <img
+                    key={activeArtifact.id}
+                    src={activeArtifact.image}
+                    alt={activeArtifact.name}
+                    referrerPolicy="no-referrer"
+                    style={
+                      activeArtifact.isCutout
+                        ? activeArtifact.previewRotate || activeArtifact.previewScale
+                          ? {
+                              transform: `rotate(${activeArtifact.previewRotate ?? 0}deg) scale(${activeArtifact.previewScale ?? 1})`,
+                            }
+                          : undefined
+                        : { objectPosition: activeArtifact.cropPosition }
+                    }
+                    className={
+                      activeArtifact.blendDarkBg
+                        ? 'relative z-10 h-full w-full rounded-xl object-contain mix-blend-lighten drop-shadow-[0_8px_18px_rgba(245,155,76,0.2)]'
+                        : activeArtifact.isCutout
+                          ? `relative z-10 h-full w-full object-contain ${
+                              activeArtifact.id === 'lamp'
+                                ? 'drop-shadow-[0_0_18px_rgba(255,96,42,0.75)]'
+                                : 'drop-shadow-[0_8px_16px_rgba(0,0,0,0.55)]'
+                            }`
+                          : 'relative z-10 h-full w-full -translate-y-0.5 scale-[2.2] object-cover drop-shadow-[0_10px_24px_rgba(245,130,41,0.4)] [mask-image:radial-gradient(circle,black_44%,transparent_72%)]'
+                    }
+                  />
+                </div>
               </div>
 
               <div className="col-span-8">

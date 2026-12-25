@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion';
+import { getScrollContainer, getScrollTop } from '../utils/scrollContainer';
 
 type DepthLayer = 'far' | 'mid' | 'near';
 
@@ -41,7 +42,7 @@ export function EmberBackdropCanvas() {
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let lastScrollY = window.scrollY;
+    let lastScrollY = getScrollTop();
     let signedScrollVel = 0;
     let lastTime = performance.now();
     let rafId = 0;
@@ -115,7 +116,7 @@ export function EmberBackdropCanvas() {
     };
 
     const onScroll = () => {
-      const currentY = window.scrollY;
+      const currentY = getScrollTop();
       const deltaY = currentY - lastScrollY;
       lastScrollY = currentY;
       signedScrollVel = Math.max(-1600, Math.min(1600, signedScrollVel + deltaY * 5.8));
@@ -220,14 +221,15 @@ export function EmberBackdropCanvas() {
     };
 
     resize();
+    const scrollTarget: EventTarget = getScrollContainer() ?? window;
     window.addEventListener('resize', resize);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    scrollTarget.addEventListener('scroll', onScroll, { passive: true });
     rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('scroll', onScroll);
+      scrollTarget.removeEventListener('scroll', onScroll);
     };
   }, [reducedMotion]);
 

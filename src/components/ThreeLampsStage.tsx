@@ -99,7 +99,7 @@ export function ThreeLampsStage() {
     <section
       id="section-lamps"
       ref={sectionRef}
-      className="relative z-10 flex min-h-0 snap-start flex-col justify-start overflow-hidden border-b border-white/[0.08] px-[3%] pt-[68px] pb-12 sm:min-h-[100svh] sm:justify-center sm:px-[5%] sm:pt-[72px] sm:pb-10"
+      className="relative z-10 flex h-[100dvh] w-full shrink-0 snap-start snap-always flex-col justify-center overflow-hidden px-[3%] pt-[58px] pb-6 sm:px-[5%] sm:pt-[68px] sm:pb-8"
     >
       <span id="section-taisui" className="sr-only" aria-hidden="true" />
 
@@ -139,7 +139,7 @@ export function ThreeLampsStage() {
         </div>
 
         {/* Dedicated Ceremonial Stage: Hanging 財神燈 (Full Same Scale, Suspended Cleanly in Upper-Left Gap) + Classic 3-Lamp Trio + Flat Sacred Circular Floor */}
-        <div className="relative mx-auto mt-2 pt-[180px] sm:mt-3 sm:pt-[220px] md:mt-5 md:pt-[118px] lg:pt-[132px]">
+        <div className="relative mx-auto mt-1 pt-[152px] sm:mt-3 sm:pt-[205px] md:mt-5 md:pt-[118px] lg:pt-[132px]">
           {/* Hanging 財神燈 (Upper-Left Gap Between 光明燈 & 太歲燈) */}
           <div
             style={{
@@ -172,7 +172,7 @@ export function ThreeLampsStage() {
                   src={LAMP_ASSETS.wealthLamp}
                   alt="廣天宮 財神燈 實體懸掛燈座"
                   referrerPolicy="no-referrer"
-                  className="relative z-10 h-[116px] w-auto object-contain drop-shadow-[0_16px_30px_rgba(245,130,41,0.48)] sm:h-[150px] md:h-[168px] lg:h-[188px]"
+                  className="relative z-10 h-[102px] w-auto object-contain drop-shadow-[0_16px_30px_rgba(245,130,41,0.48)] sm:h-[146px] md:h-[168px] lg:h-[188px]"
                 />
               </div>
             </div>

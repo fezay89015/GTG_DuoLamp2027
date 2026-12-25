@@ -5,7 +5,7 @@ export function WhyLightSection() {
   return (
     <section
       id="section-why-light"
-      className="relative z-10 flex min-h-0 flex-col justify-start border-b border-white/[0.1] px-[5%] pt-12 pb-16 sm:min-h-[100svh] sm:justify-center sm:py-24 md:py-28"
+      className="relative z-10 flex min-h-0 shrink-0 snap-start flex-col justify-start px-[5%] pt-[72px] pb-14 sm:min-h-[100dvh] sm:justify-center sm:py-24 md:py-28"
     >
       <div className="mx-auto w-full max-w-[1160px]">
         {/* Header Row Matching Reference Screenshot (Dropdown Removed) */}
