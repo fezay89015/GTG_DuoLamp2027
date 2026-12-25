@@ -40,11 +40,11 @@ const BUNDLE_OPTIONS: Array<{
     label: '全部方案',
     productIds: [
       'wealth-dou',
-      'love-dou',
+      'taisui-lamp',
       'bright-lamp',
       'wealth-lamp',
       'yuelao-lamp',
-      'taisui-lamp',
+      'love-dou',
     ],
     thumbs: [],
   },
@@ -128,10 +128,7 @@ export function ComparisonSection() {
       className="relative z-10 mx-auto w-full min-w-0 max-w-[1320px] shrink-0 px-[4%] py-16 md:px-[5%] md:py-28"
     >
       <div className="mx-auto max-w-3xl text-center">
-        <p className="text-[0.78rem] font-semibold tracking-[0.16em] text-[#f59b4c] md:text-[0.84rem]">
-          商品規格比較圖區
-        </p>
-        <h2 className="mt-2 text-[clamp(1.7rem,4.3vw,3.35rem)] font-bold leading-[1.15] tracking-[-0.025em] text-[#faf6f2] [text-wrap:balance] md:mt-3">
+        <h2 className="text-[clamp(1.7rem,4.3vw,3.35rem)] font-bold leading-[1.15] tracking-[-0.025em] text-[#faf6f2] [text-wrap:balance]">
           找出適合你的年度祈福方案
         </h2>
         <p className="mt-2 text-[0.82rem] leading-[1.6] text-[#b5a39b] md:mt-3 md:text-[0.96rem]">

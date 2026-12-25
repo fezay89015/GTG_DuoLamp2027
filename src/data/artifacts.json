@@ -126,8 +126,8 @@
   {
     "id": "barrel",
     "order": 10,
-    "name": "斗筒",
-    "meaning": "實木雕琢為整座斗燈的根基容器，象徵厚實承載全家元辰與全年福氣財運，穩固根基不外流。",
+    "name": "斗桶",
+    "meaning": "整座斗燈的根基容器，象徵厚實承載全家元辰與全年福氣財運，穩固根基不外流。",
     "image": "/src/assets/images/dou_barrel_clean_1798104221236.jpg",
     "isCutout": true,
     "blendDarkBg": true,

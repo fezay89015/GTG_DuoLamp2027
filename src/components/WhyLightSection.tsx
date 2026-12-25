@@ -14,16 +14,13 @@ export function WhyLightSection() {
             <h2 className="text-[clamp(2rem,4.8vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[#faf6f2]">
               為什麼需要點燈？
               <br />
-              <span className="text-keynote-silver">讓今年更穩。</span>
+              <span className="text-keynote-silver">姻為財會順</span>
             </h2>
           </div>
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-3 md:mt-8">
-          <p className="text-xs font-medium text-[#b5a39b] md:text-sm">
-            看看 <span className="font-semibold text-[#faf6f2]">廣天宮點燈與安斗</span> 為你守住什麼
-          </p>
-          <span className="text-[0.68rem] text-[#8f7f78] sm:hidden">左右滑動 →</span>
+        <div className="mt-4 flex items-center justify-end sm:hidden">
+          <span className="text-[0.68rem] text-[#8f7f78]">左右滑動 →</span>
         </div>
 
         {/* Apple-style Horizontal Snap Gallery on Mobile, 3x2 Bento Grid on Tablet/Desktop */}
@@ -69,7 +66,7 @@ export function WhyLightSection() {
             <p className="text-xs leading-[1.6] text-[#a89993]">
               燈、米、劍、尺、剪刀、秤、鏡、斗傘、斗籤
               <br />
-              結合實木斗筒承載庇祐
+              結合斗桶承載庇祐
             </p>
           </article>
 

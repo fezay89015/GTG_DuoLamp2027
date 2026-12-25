@@ -1,4 +1,4 @@
-import { ExternalLink, Sparkles } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { GTG_LAMP_URL, WEALTH_DOU_FRAMES } from '../config/scrollytelling';
 import { DOU_ARTIFACTS } from '../data/products';
@@ -769,7 +769,7 @@ export function WealthDouStage() {
               <span className="text-keynote-gold">五路財神坐鎮元辰。</span>
             </h2>
             <p className="mt-3 max-w-md text-[0.86rem] leading-[1.72] text-[#d0bfb7] lg:mt-5 lg:max-w-lg lg:text-[1rem] lg:leading-[1.82]">
-              恭請五路財神爺趙公明全年護祐元辰、穩固財庫與事業根基；往下滑動即刻細看法器與斗筒工藝。
+              恭請五路財神爺趙公明全年護祐元辰、穩固財庫與事業根基；往下滑動即刻細看法器與斗桶寓意。
             </p>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3 lg:mt-7 lg:justify-start">
@@ -789,8 +789,13 @@ export function WealthDouStage() {
           <div
             ref={artifactsPanelRef}
             style={{ opacity: 0, pointerEvents: 'none' }}
-            className="absolute bottom-[1%] left-0 right-0 z-30 flex flex-col justify-center gap-3 will-change-transform lg:bottom-auto lg:left-0 lg:right-auto lg:top-[12%] lg:w-[54%] lg:gap-7"
+            className="absolute bottom-[1%] left-0 right-0 z-30 flex flex-col justify-center gap-2.5 will-change-transform lg:bottom-auto lg:left-0 lg:right-auto lg:top-[11%] lg:w-[54%] lg:gap-5"
           >
+            {/* Artifacts Section Headline */}
+            <h2 className="text-center text-[clamp(1.4rem,3.4vw,2.6rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[#faf6f2] lg:text-left">
+              十大法器，<span className="text-keynote-gold">鎮護元辰。</span>
+            </h2>
+
             {/* Active Item Preview & Description */}
             <div
               key={activeArtifact.id}
@@ -847,14 +852,10 @@ export function WealthDouStage() {
               </div>
 
               <div className="col-span-8">
-                <div className="inline-flex items-center gap-1.5 text-[0.65rem] font-semibold tracking-[0.14em] text-[#f59b4c] lg:text-[0.7rem]">
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  <span>亮燈守護 · 十大結構</span>
-                </div>
-                <h3 className="mt-0.5 text-lg font-bold tracking-tight text-[#faf6f2] sm:text-2xl lg:mt-1 lg:text-3xl">
+                <h3 className="text-lg font-bold tracking-tight text-[#faf6f2] sm:text-2xl lg:text-3xl">
                   {activeArtifact.name}
                 </h3>
-                <p className="mt-1 line-clamp-2 text-[0.74rem] leading-[1.55] text-[#d4c3bb] sm:line-clamp-none lg:mt-2 lg:text-[0.94rem] lg:leading-[1.78]">
+                <p className="mt-1.5 text-[0.76rem] leading-[1.58] text-[#d4c3bb] lg:mt-2 lg:text-[0.94rem] lg:leading-[1.78]">
                   {activeArtifact.meaning}
                 </p>
               </div>
@@ -897,20 +898,10 @@ export function WealthDouStage() {
               })}
             </div>
 
-            <div className="flex items-center justify-between pt-0.5 lg:pt-1">
+            <div className="flex items-center justify-center pt-0.5 lg:justify-start lg:pt-1">
               <span className="text-[0.68rem] text-[#9e8d86] lg:text-xs">
                 點選項目或光點切換檢視
               </span>
-              <a
-                href={GTG_LAMP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                tabIndex={artifactsInteractive ? 0 : -1}
-                className="btn-glass-primary inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-4 py-1.5 text-[0.72rem] font-semibold text-white transition-all active:scale-[0.98] lg:px-5 lg:py-2 lg:text-xs"
-              >
-                <span>立即安奉此斗</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
             </div>
           </div>
         </div>
