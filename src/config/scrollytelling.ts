@@ -1,4 +1,14 @@
-export const GTG_LAMP_URL = 'https://www.gtg.org.tw/lamp';
+export const GTG_LAMP_URL = 'https://www.gtg.org.tw/lamp?fb=20270220';
+
+export const GTG_LAMP_URLS = {
+  home: 'https://www.gtg.org.tw/lamp?fb=20270220',
+  'taisui-lamp': 'https://www.gtg.org.tw/lamp/48?fb=20270220',
+  'bright-lamp': 'https://www.gtg.org.tw/lamp/37?fb=20270220',
+  'yuelao-lamp': 'https://www.gtg.org.tw/lamp/38?fb=20270220',
+  'wealth-lamp': 'https://www.gtg.org.tw/lamp/36?fb=20270220',
+  'love-dou': 'https://www.gtg.org.tw/lamp/35?fb=20270220',
+  'wealth-dou': 'https://www.gtg.org.tw/lamp/28?fb=20270220',
+} as const;
 
 export const WEALTH_DOU_FRAMES: string[] = [
   '/assets/aistudio/______00000_26ad1d41.png',

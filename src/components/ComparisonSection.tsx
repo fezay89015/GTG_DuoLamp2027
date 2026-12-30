@@ -8,7 +8,7 @@ import {
   LOVE_DOU_FRAMES,
   WEALTH_DOU_FRAMES,
 } from '../config/scrollytelling';
-import { BLESSING_PRODUCTS, BlessingId, GTG_LAMP_URL } from '../data/products';
+import { BLESSING_PRODUCTS, BlessingId, GTG_LAMP_URLS } from '../data/products';
 import { getScrollContainer } from '../utils/scrollContainer';
 import { BlessingVisual } from './BlessingVisual';
 
@@ -223,12 +223,12 @@ export function ComparisonSection() {
                         {product.name}
                       </div>
                       <a
-                        href={GTG_LAMP_URL}
+                        href={GTG_LAMP_URLS[product.id]}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="btn-glass-primary mt-3 inline-flex items-center gap-1 whitespace-nowrap shrink-0 rounded-full px-3.5 py-1.5 text-[0.7rem] font-semibold text-white transition-all active:scale-[0.98] lg:px-4 lg:text-xs"
                       >
-                        <span>{product.isDuoFlagship ? '安奉此斗' : '立即安奉'}</span>
+                        <span>立即安奉</span>
                         <ArrowUpRight className="h-3 w-3 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
                       </a>
                     </div>

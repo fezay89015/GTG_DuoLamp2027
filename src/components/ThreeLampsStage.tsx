@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { GTG_LAMP_URL, LAMP_ASSETS } from '../config/scrollytelling';
+import { GTG_LAMP_URLS, LAMP_ASSETS } from '../config/scrollytelling';
 import { BLESSING_PRODUCTS } from '../data/products';
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion';
 
@@ -186,7 +186,7 @@ export function ThreeLampsStage() {
                 {wealthLamp.name}
               </span>
               <a
-                href={GTG_LAMP_URL}
+                href={GTG_LAMP_URLS['wealth-lamp']}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-glass-primary inline-flex items-center gap-0.5 rounded-full px-2.5 py-0.5 text-[0.64rem] font-semibold text-white transition-all active:scale-[0.98] sm:px-3 sm:py-1 sm:text-[0.7rem]"
@@ -338,7 +338,7 @@ export function ThreeLampsStage() {
                   {brightLamp.guardianDirection}。
                 </p>
                 <a
-                  href={GTG_LAMP_URL}
+                  href={GTG_LAMP_URLS['bright-lamp']}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-glass-primary mt-2.5 inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 text-[0.68rem] font-semibold text-white transition-all active:scale-[0.98] sm:gap-1 sm:px-5 sm:py-2 sm:text-xs md:mt-auto"
@@ -358,7 +358,7 @@ export function ThreeLampsStage() {
                   {taisuiLamp.guardianDirection}。
                 </p>
                 <a
-                  href={GTG_LAMP_URL}
+                  href={GTG_LAMP_URLS['taisui-lamp']}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-glass-primary mt-2.5 inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 text-[0.68rem] font-semibold text-white transition-all active:scale-[0.98] sm:gap-1 sm:px-5 sm:py-2 sm:text-xs md:mt-auto"
@@ -377,7 +377,7 @@ export function ThreeLampsStage() {
                   {yuelaoLamp.guardianDirection}。
                 </p>
                 <a
-                  href={GTG_LAMP_URL}
+                  href={GTG_LAMP_URLS['yuelao-lamp']}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-glass-primary mt-2.5 inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 rounded-full px-3 py-1.5 text-[0.68rem] font-semibold text-white transition-all active:scale-[0.98] sm:gap-1 sm:px-5 sm:py-2 sm:text-xs md:mt-auto"

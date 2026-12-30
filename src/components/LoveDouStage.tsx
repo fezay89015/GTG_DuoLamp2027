@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { PointerEvent as ReactPointerEvent, useEffect, useRef } from 'react';
 import {
-  GTG_LAMP_URL,
+  GTG_LAMP_URLS,
   LOVE_DOU_FILTER,
   LOVE_DOU_FRAMES,
 } from '../config/scrollytelling';
@@ -485,7 +485,7 @@ export function LoveDouStage() {
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 md:mt-8 md:justify-start">
             <a
-              href={GTG_LAMP_URL}
+              href={GTG_LAMP_URLS['love-dou']}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-full border border-[#fbcfe8]/65 bg-gradient-to-br from-[#f472b6] via-[#ec4899] to-[#db2777] px-6 py-2.5 text-sm font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,240,248,0.55),0_10px_28px_-6px_rgba(236,72,153,0.55)] backdrop-blur-xl transition-all hover:from-[#f9a8d4] hover:via-[#f472b6] hover:to-[#ec4899] hover:shadow-[inset_0_1px_1px_rgba(255,245,250,0.7),0_14px_34px_-6px_rgba(244,114,182,0.65)] active:scale-[0.98]"

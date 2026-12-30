@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { GTG_LAMP_URL, WEALTH_DOU_FRAMES } from '../config/scrollytelling';
+import { GTG_LAMP_URLS, WEALTH_DOU_FRAMES } from '../config/scrollytelling';
 import { DOU_ARTIFACTS } from '../data/products';
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion';
 import {
@@ -532,7 +532,7 @@ export function WealthDouStage() {
                 {activeArtifact.name}：{activeArtifact.meaning}
               </p>
             </div>
-            <div className="grid grid-flow-col grid-rows-5 gap-x-8 gap-y-2">
+            <div className="grid grid-cols-3 gap-x-6 gap-y-2">
               {DOU_ARTIFACTS.map((item) => (
                 <button
                   key={item.id}
@@ -769,12 +769,12 @@ export function WealthDouStage() {
               <span className="text-keynote-gold">五路財神坐鎮元辰。</span>
             </h2>
             <p className="mt-3 max-w-md text-[0.86rem] leading-[1.72] text-[#d0bfb7] lg:mt-5 lg:max-w-lg lg:text-[1rem] lg:leading-[1.82]">
-              恭請五路財神爺趙公明全年護祐元辰、穩固財庫與事業根基；往下滑動即刻細看法器與斗桶寓意。
+              恭請五路財神爺趙公明全年護祐元辰、穩固財庫與事業根基；往下滑動即刻細看九大法器寓意。
             </p>
 
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3 lg:mt-7 lg:justify-start">
               <a
-                href={GTG_LAMP_URL}
+                href={GTG_LAMP_URLS['wealth-dou']}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-glass-primary inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-full px-6 py-2.5 text-sm font-semibold text-white transition-all active:scale-[0.98]"
@@ -793,7 +793,7 @@ export function WealthDouStage() {
           >
             {/* Artifacts Section Headline */}
             <h2 className="text-center text-[clamp(1.4rem,3.4vw,2.6rem)] font-bold leading-[1.12] tracking-[-0.025em] text-[#faf6f2] lg:text-left">
-              十大法器，<span className="text-keynote-gold">鎮護元辰。</span>
+              九大法器，<span className="text-keynote-gold">鎮護元辰。</span>
             </h2>
 
             {/* Active Item Preview & Description */}
@@ -861,8 +861,8 @@ export function WealthDouStage() {
               </div>
             </div>
 
-            {/* 10 Items: 2 Vertical Columns (1-5 Left, 6-10 Right), Top & Bottom Lines ONLY */}
-            <div className="grid grid-flow-col grid-rows-5 gap-x-4 gap-y-1 sm:gap-x-6 sm:gap-y-2 lg:gap-x-10">
+            {/* 9 Items: Balanced 3×3 Grid, Top & Bottom Lines ONLY */}
+            <div className="grid grid-cols-3 gap-x-3 gap-y-1.5 sm:gap-x-5 sm:gap-y-2 lg:gap-x-8">
               {DOU_ARTIFACTS.map((item) => {
                 const isSelected = item.id === activeArtifact.id;
                 return (

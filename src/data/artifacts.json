@@ -13,21 +13,35 @@
     "glowColor": "rgba(255, 102, 54, 0.92)"
   },
   {
-    "id": "rice",
+    "id": "dou",
     "order": 2,
-    "name": "米",
-    "meaning": "象徵衣食無虞與五穀豐收，穩固家庭與事業的根本底氣，聚氣養財、平安富足。",
-    "image": "/src/assets/images/dou_rice_artifact_1798104213542.jpg",
+    "name": "斗",
+    "meaning": "斗桶盛滿白米，象徵衣食無虞與五穀豐收，穩固全家元辰與全年福氣財運不外流。",
+    "image": "/src/assets/images/dou_barrel_clean_1798104221236.jpg",
     "isCutout": true,
     "blendDarkBg": true,
     "cropPosition": "center",
-    "pinTop": "69%",
+    "pinTop": "75%",
     "pinLeft": "49%",
-    "glowColor": "rgba(241, 199, 125, 0.88)"
+    "glowColor": "rgba(241, 199, 125, 0.9)"
+  },
+  {
+    "id": "tablet",
+    "order": 3,
+    "name": "籤",
+    "meaning": "載明祈福者姓名與年度心願的專屬名帖，稟報神明準確庇祐，讓每一份祝禱有所依歸。",
+    "image": "/assets/aistudio/___26f90868.png",
+    "isCutout": true,
+    "previewRotate": 38,
+    "previewScale": 1.08,
+    "cropPosition": "center",
+    "pinTop": "41%",
+    "pinLeft": "50%",
+    "glowColor": "rgba(255, 214, 150, 0.88)"
   },
   {
     "id": "sword",
-    "order": 3,
+    "order": 4,
     "name": "劍",
     "meaning": "鎮宅護身，幫忙斬除流年小人、無形干擾與口舌是非，讓職場與生活行事更順遂。",
     "image": "/assets/aistudio/__57978af1.png",
@@ -41,7 +55,7 @@
   },
   {
     "id": "ruler",
-    "order": 4,
+    "order": 5,
     "name": "尺",
     "meaning": "寓意處事有標準、進退有分寸，幫助做重大決定時精準穩妥，守住正財不失分毫。",
     "image": "/assets/aistudio/__dad1a685.png",
@@ -55,8 +69,8 @@
   },
   {
     "id": "scissors",
-    "order": 5,
-    "name": "剪刀",
+    "order": 6,
+    "name": "剪",
     "meaning": "剪斷生活中的煩雜牽絆、不良人際與多餘內耗，留下對的人與清淨好磁場。",
     "image": "/assets/aistudio/__a07e5f6c.png",
     "isCutout": true,
@@ -69,7 +83,7 @@
   },
   {
     "id": "scale",
-    "order": 6,
+    "order": 7,
     "name": "秤",
     "meaning": "代表公平得利、付出與回報成正比，祈求工作與做生意公道生財、凡事稱心如意。",
     "image": "/assets/aistudio/__509d9392.png",
@@ -83,7 +97,7 @@
   },
   {
     "id": "mirror",
-    "order": 7,
+    "order": 8,
     "name": "鏡",
     "meaning": "明察秋毫、反射負面磁場，幫助看清眼前機緣與身邊貴人真偽，守住清淨心境。",
     "image": "/assets/aistudio/__e6d03cf7.png",
@@ -97,8 +111,8 @@
   },
   {
     "id": "umbrella",
-    "order": 8,
-    "name": "斗傘",
+    "order": 9,
+    "name": "傘",
     "meaning": "如同隨行保護傘為您遮風擋雨，隔絕外在環境波動，祈願外出工作與家宅平安穩健。",
     "image": "/assets/aistudio/__f9804d68.png",
     "isCutout": true,
@@ -108,32 +122,5 @@
     "pinTop": "21%",
     "pinLeft": "50%",
     "glowColor": "rgba(245, 130, 41, 0.88)"
-  },
-  {
-    "id": "tablet",
-    "order": 9,
-    "name": "斗籤",
-    "meaning": "載明祈福者姓名與年度心願的專屬名帖，稟報神明準確庇祐，讓每一份祝禱有所依歸。",
-    "image": "/assets/aistudio/___26f90868.png",
-    "isCutout": true,
-    "previewRotate": 38,
-    "previewScale": 1.08,
-    "cropPosition": "center",
-    "pinTop": "41%",
-    "pinLeft": "50%",
-    "glowColor": "rgba(255, 214, 150, 0.88)"
-  },
-  {
-    "id": "barrel",
-    "order": 10,
-    "name": "斗桶",
-    "meaning": "整座斗燈的根基容器，象徵厚實承載全家元辰與全年福氣財運，穩固根基不外流。",
-    "image": "/src/assets/images/dou_barrel_clean_1798104221236.jpg",
-    "isCutout": true,
-    "blendDarkBg": true,
-    "cropPosition": "center",
-    "pinTop": "80%",
-    "pinLeft": "49%",
-    "glowColor": "rgba(241, 199, 125, 0.9)"
   }
 ]

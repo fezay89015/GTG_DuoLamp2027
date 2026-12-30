@@ -1,6 +1,6 @@
 import artifactsRaw from './artifacts.json';
 import comparisonRaw from './comparison.json';
-import { GTG_LAMP_URL, WEALTH_DOU_FRAMES } from '../config/scrollytelling';
+import { GTG_LAMP_URL, GTG_LAMP_URLS, WEALTH_DOU_FRAMES } from '../config/scrollytelling';
 
 export type BlessingId =
   | 'wealth-dou'
@@ -44,4 +44,4 @@ export interface DouArtifactItem {
 
 export const BLESSING_PRODUCTS: BlessingProduct[] = comparisonRaw as BlessingProduct[];
 export const DOU_ARTIFACTS: DouArtifactItem[] = artifactsRaw as DouArtifactItem[];
-export { GTG_LAMP_URL, WEALTH_DOU_FRAMES };
+export { GTG_LAMP_URL, GTG_LAMP_URLS, WEALTH_DOU_FRAMES };
